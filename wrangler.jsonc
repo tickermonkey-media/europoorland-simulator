@@ -1,0 +1,6 @@
+{
+  // Used only if the site is hosted on Cloudflare Workers. Cloudflare Pages does not need it.
+  "name": "europoorland",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}
