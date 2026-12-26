@@ -88,7 +88,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tabs canvas{width:33px;height:27px;display:block}
 #tabs u{position:absolute;top:-7px;right:-3px;min-width:25px;height:25px;border-radius:13px;background:var(--red);border:3px solid var(--ink);color:#fff;font-size:14px;line-height:19px;text-decoration:none;text-align:center}
 #tabs u:empty{display:none}
-@media(max-aspect-ratio:5/4) and (max-height:800px){#panel{padding:6px 10px}#panel .g3{gap:6px 7px}#panel .g3 button{min-height:36px;font-size:15.5px;padding:1px 2px}#support{min-height:38px}#panel .wide{min-height:45px!important;font-size:18px!important}#panel .g4 button{min-height:39px}#panel{gap:7px}#tabs{padding:6px 8px 7px}#tabs canvas{width:29px;height:24px}#home{gap:10px!important}#home .play{min-height:62px;padding:8px 50px}}
+@media(max-aspect-ratio:5/4) and (max-height:800px){#panel{padding:6px 10px}#banner{min-height:38px}#panel .g3{gap:6px 7px}#panel .g3 button{min-height:36px;font-size:15.5px;padding:1px 2px}#panel .wide{min-height:45px!important;font-size:18px!important}#panel .g4 button{min-height:39px}#panel{gap:7px}#tabs{padding:6px 8px 7px}#tabs canvas{width:29px;height:24px}#home{gap:10px!important}#home .play{min-height:62px;padding:8px 50px}}
 #app.solo{grid-template:"stage" auto "panel" minmax(0,1fr) "sup" auto / minmax(0,1fr)}
 @media(min-aspect-ratio:5/4){
  #app{--rest:176px;--side:300px;grid-template:"hud hud" auto "stage panel" auto "tabs panel" auto "sup sup" auto / minmax(0,1fr) var(--side);align-content:center;max-width:min(1800px,calc((100dvh - var(--rest))*16/9 + var(--side)))}
@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 }
 @media(min-aspect-ratio:5/4) and (max-height:460px){
  #app:not(.solo){--rest:158px;--side:calc(100vw - (100dvh - var(--rest))*16/9);max-width:none}#hud{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:5px 10px 4px}#top{grid-template-columns:42px minmax(0,1fr) auto}#face{width:42px;height:42px}#sys button{width:38px;height:38px}#year{font-size:15.5px}#vote{font-size:12.5px}#outbar{height:19px;margin-top:3px}#outbar b{font-size:12.5px;white-space:nowrap}
- #app:not(.solo) #tabs{gap:4px;padding:6px 5px}#app:not(.solo) #tabs button{font-size:clamp(9.5px,3.4vh,14px);letter-spacing:0;padding:3px 0;min-height:36px}#support{min-height:36px}#panel .g3 button{font-size:15px;min-height:38px}#panel .g4 button{font-size:14px}.m span{font-size:clamp(10.5px,1.5vw,13px)}
+ #app:not(.solo) #tabs{gap:4px;padding:6px 5px}#app:not(.solo) #tabs button{font-size:clamp(9.5px,3.4vh,14px);letter-spacing:0;padding:3px 0;min-height:36px}#panel .g3 button{font-size:15px;min-height:38px}#panel .g4 button{font-size:14px}.m span{font-size:clamp(10.5px,1.5vw,13px)}
  #app.solo:not(.fin){--rest:46px;--side:min(300px,38vw);grid-template:"stage panel" auto "sup sup" auto / minmax(0,1fr) var(--side)}#app.solo:not(.fin) #panel{align-self:center}#home .play{font-size:30px;padding:10px 40px;min-height:60px}
  #app.fin{--rest:46px}#app.fin #panel{max-height:calc(100dvh - 46px);gap:7px;padding-block:6px}.end h1{font-size:21px}.end p.msg{font-size:14.5px}.stats b{font-size:20px}.stats div{padding:4px}#panel .big{min-height:50px!important}
 }
@@ -117,11 +117,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <nav id="tabs" role="tablist" hidden></nav>
 <style>
-#banner{grid-area:sup;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b090e;padding:0 14px env(safe-area-inset-bottom);color:#fff;white-space:nowrap}
-@media(max-width:350px){#share svg{display:none}#banner{padding-inline:10px}}#banner>*{flex-shrink:0}#support{background:none;border:0;border-radius:0;box-shadow:none;min-height:42px;padding:0;font-size:clamp(13.5px,4.1vw,16px);letter-spacing:.02em}#support:active{transform:none}#banner span{font:900 clamp(11.5px,3.45vw,13.5px)/1 Nunito,sans-serif;color:#cfc8d6}
-#share{position:relative;display:flex;align-items:center;gap:5px;min-height:30px;padding:3px 10px;font-size:15px;background:var(--yellow);color:var(--ink);border:0;border-radius:9px;box-shadow:none}#share::after{content:"";position:absolute;inset:-6px -4px}#share svg{width:15px;height:15px}#share:active{transform:scale(.95)}
+#banner{grid-area:sup;min-height:42px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b090e;padding:0 14px env(safe-area-inset-bottom);color:#fff;white-space:nowrap}
+#banner>*{flex-shrink:0}#banner button{position:relative;display:flex;align-items:center;gap:5px;min-height:32px;padding:3px 10px;font-size:15px;letter-spacing:.02em;border:0;border-radius:9px;box-shadow:none}#banner button::after{content:"";position:absolute;inset:-6px -3px}#banner svg{width:15px;height:15px}#banner button:active{transform:scale(.95)}#banner b{font-weight:400}
+#support{background:var(--red);color:#fff}#share{background:var(--yellow);color:var(--ink)}@media(hover:hover){#banner button:hover{filter:brightness(1.12)}#banner a:hover{color:#fff}}
+#banner a{font:900 13.5px/1 Nunito,sans-serif;color:#cfc8d6;text-decoration:underline;text-underline-offset:3px;padding:14px 0}#banner a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:419px){#banner{padding-inline:10px;gap:6px}#banner button{font-size:14px;padding:3px 8px;gap:4px}#banner a{font-size:12.5px}#banner svg{width:13px;height:13px}}
+@media(max-width:374px){#share svg{display:none}#banner a{font-size:11.5px}}@media(max-width:345px){#banner svg{display:none}#banner button{font-size:13px;padding:3px 7px}#banner a{font-size:11px}#banner{padding-inline:7px}}
 </style>
-<div id="banner"><button id="support">Support The Project</button><button id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 7.5l5-5 5 5M4 13v8h16v-8"/></svg><b style="font-weight:400">SHARE</b></button><span>@genevainvestor</span></div>
+<div id="banner"><button id="support"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C5 15.5 2 12 2 8a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 22 8c0 4-3 7.5-10 13z"/></svg><b>Support The Project</b></button><button id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 7.5l5-5 5 5M4 13v8h16v-8"/></svg><b>SHARE</b></button><a href="https://x.com/GenevaInvestor" target="_blank" rel="noopener">@genevainvestor</a></div>
 </div>
 <style>
 #pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(15,12,40,.66);padding:18px;z-index:10}#pop[hidden]{display:none}
