@@ -23,7 +23,7 @@ let sharp = 2, late = .033; // on a slow phone the picture gets a little softer,
 const wide = () => innerWidth / innerHeight >= 1.25;
 function size() {
   const solo = mode !== 'play'; app.classList.toggle('solo', solo); app.classList.toggle('fin', mode === 'end'); let w = stage.clientWidth;
-  if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? (innerHeight < 600 ? .35 : .44) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
+  if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? (innerHeight < 600 ? .24 : innerHeight < 720 ? .29 : .34) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
   const h = stage.clientHeight, d = Math.min(devicePixelRatio || 1, sharp), cw = Math.max(2, Math.round(w * d)), ch = Math.max(2, Math.round(h * d)); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; ctx.lineJoin = ctx.lineCap = 'round'; }
   V.tall = 0; let k, ox;
   if (mode === 'title' && w / h < 1.05) { k = cw / 1080; ox = 0; V.tall = ch / k; if (V.tall < 1430) { k = ch / 1430; ox = (cw - 1080 * k) / 2; V.tall = 1430; } }
@@ -82,7 +82,7 @@ function act(a, arg, btn) {
 function pop(o) { queue.push(o); if (!open_) next(); }
 function first(k, title, text, ch, mood, delay = 1.5) { if (seen[k]) return; seen[k] = 1; const run = G; setTimeout(() => { if (G === run && mode === 'play') pop({ title, text, ch, mood }); }, delay * 1000); }
 function next() {
-  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.sup ? 'slim' : o.step !== undefined ? 'step' : ''; $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
+  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.list ? 'slim list' : o.sup ? 'slim' : o.step !== undefined ? 'step' : ''; $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
   const bt = $('#card .bt'); bt.replaceChildren(...(o.a || [['OK', () => {}, 'gr']]).map(([x, f, c, e]) => { const b = el('button', { textContent: x, className: c || '' }); if (e) b.append(chips(e)); b.style.background = { gr: 'var(--green)', bl: '#3f63b8', y: 'var(--yellow)' }[c] || 'var(--red)'; if (c === 'y') b.style.color = 'var(--ink)'; if (c === 'plain') b.className = 'plain', b.style.background = 'none'; b.onclick = () => { Snd.start(); Snd.fx('tap'); if (o.keep && f(b) !== 'close') return; if (!o.keep) f(b); open_ = null; next(); refresh(); if (mode === 'play' && G.dead) finish(); }; return b; }));
   const c = $('#card'); c.style.animation = 'none'; fit(); c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); $('#card').scrollTop = 0; face2(0); bt.querySelector('button').focus({ preventScroll: true });
 }
@@ -115,13 +115,45 @@ function month() {
 function finish() {
   if (mode !== 'play' || open_) return; mode = 'end'; V.end = V.t; V.label = null; queue = []; const yrs = G.years, rec = G.m > best; if (rec) { best = G.m; try { localStorage.setItem('europoorland.record', best); } catch (e) {} }
   $('#hud').hidden = $('#tabs').hidden = true; const lob = G.dead === 'lobster', rank = RANK.filter(r => yrs >= r[0]).pop()[1]; Snd.fx(lob ? 'crash' : 'womp'); Snd.music('title');
-  const txt = `I ran Europoorland for ${howLong(G.m)} and adopted ${fmt(G.R)} regulations. ${lob ? 'Then we ran out of lobsters.' : 'Then the citizens came for dinner.'} Final rank: ${rank}. ${SITE}`;
-  const share = el('button', { className: 'bl', textContent: 'SHARE' }); result = txt; share.onclick = () => shareIt(share);
+  const txt = `I ran Europoorland for ${howLong(G.m)} and adopted ${fmt(G.R)} regulations. ${lob ? 'Then we ran out of lobsters.' : 'Then the citizens came for dinner.'} Final title: ${rank}`; const link = '. ' + SITE;
+  const share = el('button', { className: 'bl', textContent: 'SHARE' }); result = txt + link; share.onclick = () => shareIt(share);
   const p = $('#panel'); p.className = 'end'; p.id = 'panel';
   p.replaceChildren(el('h1', { textContent: lob ? 'NO LOBSTERS. NO CAVIAR.' : 'THE CITIZENS CAME FOR DINNER' }), el('p', { className: 'msg', textContent: lob ? 'The Euro leaders are furious, so they are dismantling the Europoor institutions. Now.' : 'They brought their own forks.' }),
     el('div', { className: 'stats' }, el('div', {}, el('b', { textContent: shortLong(G.m) }), 'in power'), el('div', {}, el('b', { textContent: fmt(G.R) }), 'regulations'), el('div', {}, el('b', { textContent: shortLong(best) }), rec ? 'new record!' : 'your record')),
-    el('p', { textContent: 'Final rank: ' + rank }), el('button', { className: 'gr big', textContent: 'GOVERN AGAIN', onclick: () => { Snd.fx('tap'); play(); } }), share);
+    el('p', { textContent: 'You leave as: ' + rank }), ranking(p => { result = txt + `, ${nth(p.me.place)} of ${fmt(p.total)} players` + link; }), el('div', { className: 'g2 go' }, el('button', { className: 'gr big', textContent: 'GOVERN AGAIN', onclick: () => { Snd.fx('tap'); play(); } }), share));
   p.scrollTop = 0; size(); say('Game over. ' + p.querySelector('.msg').textContent);
+}
+/* ---------- ranking of all players. The server is in functions/api/ranking.js. No server, no ranking: the game goes on */
+let run = null, pid = '';
+try { pid = localStorage.getItem('europoorland.player') || ''; } catch (e) {}
+if (!/^[0-9a-f]{32}$/.test(pid)) { pid = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('europoorland.player', pid); } catch (e) {} }
+const api = async o => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000); try { return await (await fetch('api/ranking', { method: 'POST', body: JSON.stringify({ pid, ...o }), signal: stop.signal })).json(); } catch (e) { return null; } finally { clearTimeout(t); } };
+const enter = () => run = api({ do: 'start' }).then(r => r && r.run || null);
+const nth = n => fmt(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const line = r => el('li', { className: r.me ? 'me' : '' }, el('i', { textContent: r.place }), el('span', { textContent: r.name }), el('b', { textContent: shortLong(r.months) }));
+const close = () => { open_ = null; next(); };
+function ranking(done) {
+  const box = el('div', { id: 'rank', hidden: true }), mine = run, end = { do: 'finish', months: G.m, regs: Math.round(G.R) }; run = null;
+  const show = r => {
+    const top = r.list.slice(0, 3), me = r.list.find(x => x.me) || { ...r.me, me: 1 }; if (!top.some(x => x.me)) top.push(me); done(r);
+    box.replaceChildren(el('h2', {}, nth(r.me.place), el('small', { textContent: ` of ${fmt(r.total)} player${r.total === 1 ? '' : 's'}` })), el('ol', {}, ...top.map(line)),
+      el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r); } })));
+  };
+  if (mine) mine.then(async id => { if (!id) return; box.hidden = false; box.replaceChildren(el('p', { textContent: 'Counting the other players...' })); const r = await api({ ...end, run: id }); if (r && r.me) show(r); else box.replaceChildren(el('p', { textContent: 'The ranking is out for lunch.' })); });
+  return box;
+}
+function askName(r, show) {
+  const input = el('input', { maxLength: 18, value: r.me.named ? r.me.name : '', placeholder: r.me.name, autocomplete: 'nickname', enterKeyHint: 'done', spellcheck: false }), note = el('p', { textContent: 'Every player will see it.' });
+  input.setAttribute('aria-label', 'Your name'); let busy = false;
+  const save = async () => { if (busy) return; busy = true; note.textContent = 'Stamping...'; const a = await api({ do: 'name', name: input.value }); busy = false; if (a && a.me) { Snd.fx('stamp'); show(a); close(); } else { Snd.fx('nope'); note.textContent = a && a.error === 'short' ? 'Too short. Use 2 letters or more.' : a && a.error === 'rude' ? 'The Commission has regulated that name.' : 'The office is closed. Try again.'; } };
+  input.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') save(); };
+  pop({ sup: 1, title: 'Your name', ch: CAST.PRES, mood: 'grin', bg: '#ffd21f', keep: 1, body: () => el('div', { id: 'who' }, input, note), a: [['SAVE', save, 'gr'], ['Not now', () => 'close', 'plain']] }); setTimeout(() => input.focus(), 60);
+}
+function everybody(r) {
+  const ol = el('ol', { id: 'all', tabIndex: 0 }), more = el('button', { className: 'bl', textContent: 'SHOW MORE' }); let n = 0;
+  const add = l => { more.remove(); ol.append(...l.map(line)); n += l.length; if (l.length && n < r.total) ol.append(more); };
+  more.onclick = async () => { Snd.fx('tap'); more.textContent = 'LOADING...'; more.disabled = true; const a = await api({ do: 'list', from: n }); more.textContent = 'SHOW MORE'; more.disabled = false; if (a && a.list) add(a.list); };
+  add(r.list); pop({ sup: 1, list: 1, title: 'Longest in power', body: () => ol, a: [['CLOSE', () => {}, 'gr']] });
 }
 /* ---------- share: the phone's own menu, or a copy on a computer */
 let result = '', sharing = false;
@@ -148,7 +180,7 @@ function support() {
     } };
   if (open_) { queue.unshift(o, open_); open_ = null; next(); } else pop(o);
 }
-$('#support').onclick = support; $('#px').onclick = () => $('#card .bt button').click();
+$('#support').onclick = support; $('#px').onclick = () => $('#card .bt button:last-child').click();
 /* ---------- guide */
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, mad = o => (g, x) => { x.setTransform(.062, 0, 0, .062, -9, 0); drawFace(g, o, 1); };
@@ -186,7 +218,7 @@ function meters() {
 }
 /* ---------- start */
 function play() {
-  Snd.start(); G = new Game(); const c = V.chair; V = view(); V.chair = c + 1; mode = 'play'; tab = 'commission'; acc = 0; paused = false; queue = []; open_ = null; let intro = !seen.intro; seen = { intro: 1 }; $('#pop').hidden = true; $('#hud').hidden = $('#tabs').hidden = false; CITIES.forEach(cityImage); panel(); size(); names(); Snd.music(tab);
+  Snd.start(); enter(); G = new Game(); const c = V.chair; V = view(); V.chair = c + 1; mode = 'play'; tab = 'commission'; acc = 0; paused = false; queue = []; open_ = null; let intro = !seen.intro; seen = { intro: 1 }; $('#pop').hidden = true; $('#hud').hidden = $('#tabs').hidden = false; CITIES.forEach(cityImage); panel(); size(); names(); Snd.music(tab);
   if (intro) guide('LET ME GOVERN');
 }
 function home() {
