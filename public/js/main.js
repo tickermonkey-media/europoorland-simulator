@@ -26,7 +26,7 @@ function size() {
   if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? (innerHeight < 600 ? .24 : innerHeight < 720 ? .29 : .34) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
   const h = stage.clientHeight, d = Math.min(devicePixelRatio || 1, sharp), cw = Math.max(2, Math.round(w * d)), ch = Math.max(2, Math.round(h * d)); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; ctx.lineJoin = ctx.lineCap = 'round'; }
   V.tall = 0; let k, ox;
-  if (mode === 'title' && w / h < 1.05) { k = cw / 1080; ox = 0; V.tall = ch / k; if (V.tall < 1430) { k = ch / 1430; ox = (cw - 1080 * k) / 2; V.tall = 1430; } }
+  if (mode === 'title' && w / h < 1.7) { k = cw / 1080; ox = 0; V.tall = ch / k; if (V.tall < 1430) { k = ch / 1430; ox = (cw - 1080 * k) / 2; V.tall = 1430; } }
   else { k = ch / H; const full = W * k; if (full < cw) { k = cw / W; ox = 0; } else ox = (cw - full) / 2; }
   VIEW = { k, ox, oy: V.tall ? 0 : (ch - H * k) * (mode === "play" ? .3 : .5) };
 }
