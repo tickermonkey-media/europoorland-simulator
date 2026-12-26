@@ -70,12 +70,14 @@ const EVENTS = [
   { t: 'The elevator', x: 'You, the CEO and 14 floors.', who: 3, a: ['Talk about synergies', { i: 8, m: -3 }], b: ['Look at the numbers', { i: -3, m: 4 }] },
   { t: 'A headhunter called', x: 'Same job, same pay, different carpet.', who: 4, a: ['Mention it loudly', { i: 6, n: -7 }], b: ['Hang up', { n: 4, w: 2 }] }
 ];
+const EARLY = ['Somebody replied to all', 'Mandatory fun', 'A consultant asks what you do', 'The good meeting room', 'Your camera was on', 'You were on mute']; // the funniest ones come first, in a random order
 class Game {
   constructor(av, rnd) {
     this.av = av || AVATARS[0]; const s = this.av.s; [this.w, this.i, this.n, this.m, this.cash] = s; this.rnd = rnd || Math.random;
     this.L = 1; this.top = 1; this.mo = 0; this.ready = {}; this.since = 0; this.stuck = 0; this.low = 0; this.complaints = 0; this.under = 0; this.nr = 0; this.list = false; this.saved = false;
     this.favored = this.bribed = false; this.badges = RULES.badges; this.boss = 0; this.order = [...Array(12).keys()].sort(() => this.rnd() - .5); this.dead = null; this.last = ''; this.safe = 0; this.nextEvent = 30; this.nextPass = 23 + Math.floor(this.rnd() * 3); // the password is always the first event
-    this.nextAsk = RULES.calm + 9; this.hush = 0; this.deck = []; this.asks = []; this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
+    this.nextAsk = RULES.calm + 9; this.hush = 0; this.asks = []; const mix = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5), soon = k => EARLY.includes(EVENTS[k].t); this.deck = [...mix.filter(k => !soon(k)), ...mix.filter(soon)]; // taken from the end
+    this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
   }
   get title() { return TITLES[this.L - 1]; }
   get years() { return Math.floor(this.mo / 12); }
