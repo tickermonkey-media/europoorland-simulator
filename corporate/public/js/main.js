@@ -125,7 +125,7 @@ function ask() {
 function pop(o) { queue.push(o); if (!open_) next(); }
 function first(k, title, text, ch, mood, delay = 1.5, more = {}) { if (seen[k]) return; seen[k] = 1; const go = () => pop({ title, text, ch, mood, ...more }); delay ? later(delay, go) : go(); }
 function next() {
-  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.list ? 'slim list' : o.sup ? 'slim' : o.step !== undefined ? 'step' : ''; $('#card .hd').classList.toggle('pic', !!o.draw); $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
+  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.list ? 'slim list' : o.sup && !o.draw ? 'slim' : o.step !== undefined ? 'step' : ''; $('#card .hd').classList.toggle('pic', !!o.draw); $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
   const bt = $('#card .bt'); bt.replaceChildren(...(o.a || [['OK', () => {}, 'gr']]).map(([x, f, c, e, note, off]) => { const b = el('button', { textContent: x, className: c || '', disabled: !!off }); if (note) b.append(el('small', { textContent: note })); if (e) b.append(chips(e)); b.style.background = { gr: 'var(--green)', bl: '#3f63b8', y: 'var(--yellow)', vi: 'var(--violet)' }[c] || 'var(--red)'; if (c === 'y') b.style.color = 'var(--ink)'; if (c === 'plain') b.className = 'plain', b.style.background = 'none'; b.onclick = () => { if (open_ !== o) return; Snd.start(); Snd.fx('tap'); if (o.keep && f() !== 'close') return; if (o.keep) return close(); open_ = null; f(b); if (!open_) next(); refresh(); if (mode === 'play' && G.dead) finish(); }; return b; }));
   const c = $('#card'); c.style.animation = 'none'; fit(); c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); c.scrollTop = 0; face2(0); bt.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
 }
@@ -338,10 +338,18 @@ async function shareIt(b) {
   back();
 }
 $('#share').onclick = () => shareIt($('#share b'));
-/* ---------- support window */
+/* ---------- the two windows of the black banner: Support Us and Corporatize Yourself */
+function extra(o) { // over anything that is open, which comes back after
+  Snd.start(); Snd.fx('tap'); if (open_ && open_.sup) { if (!open_.own || open_.own === o.own) return; open_ = null; queue.unshift(o); return next(); }
+  if (open_) { queue.unshift(o, open_); open_ = null; next(); } else pop(o);
+}
+const buy = () => window.open(AGENDA.link, '_blank', 'noopener');
+function corporatize() {
+  extra({ sup: 1, own: 'agenda', keep: 1, title: 'Corporatize yourself', text: 'The Corporate Agenda, on paper.\nFor meetings about meetings.\nEvery copy supports the project.', draw: PICS.agenda, a: [AGENDA.link ? ['GET IT ON AMAZON', buy, 'y'] : ['COMING SOON ON AMAZON', () => {}, 'y', null, 'The printer needs cyan.', true], ['BACK TO WORK', () => 'close', 'gr']] });
+}
 let coin = 0;
 function support() {
-  Snd.start(); Snd.fx('tap'); if (open_ && open_.sup) return; const o = { sup: 1, title: 'Support the project', text: 'This game is free. If you enjoyed it, you can donate crypto. We accept Bitcoin, Ethereum and Solana.', ch: LOOKS.nephew, mood: 'grin', bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
+  extra({ sup: 1, own: 'support', title: 'Support us', text: 'Two ways to keep BS Inc. in business:', ch: LOOKS.nephew, mood: 'grin', bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
     body: () => {
       const box = el('div', { id: 'sup' }), draw = () => {
         const w = WALLETS[coin], copy = el('button', { className: 'y', textContent: `COPY ${w.id} ADDRESS` }), code = el('code', { textContent: w.addr });
@@ -349,11 +357,12 @@ function support() {
         const tabs = el('div', { className: 'coins' }, ...WALLETS.map((x, i) => { const b = el('button', { textContent: x.name }); b.setAttribute('aria-pressed', i === coin); b.onclick = () => { coin = i; Snd.fx('tap'); draw(); }; return b; }));
         const qr = el('div', { className: 'qr' }); qr.innerHTML = `<svg viewBox="-3 -3 ${w.n + 6} ${w.n + 6}" role="img" aria-label="${w.name} address as a square code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${w.n + 6}v${w.n + 6}h-${w.n + 6}z"/><path d="${w.qr}"/></svg>`;
         box.replaceChildren(tabs, code, copy, qr, el('small', { textContent: `${w.note}. Other coins sent here will be lost.` }));
-      }; draw(); return box;
-    } };
-  if (open_) { queue.unshift(o, open_); open_ = null; next(); } else pop(o);
+      }; draw();
+      const c = el('canvas', { width: 120, height: 144 }), g = new Pen(c.getContext('2d')), get = el('button', { className: 'gr', textContent: AGENDA.link ? 'GET IT' : 'COMING SOON', disabled: !AGENDA.link, onclick: buy }); agenda(g, 58, 66, .285, .05); get.setAttribute('aria-label', AGENDA.link ? 'Get the Corporate Agenda on Amazon' : 'The Corporate Agenda is coming soon on Amazon');
+      return el('div', {}, el('div', { id: 'book' }, c, el('span', {}, el('b', { textContent: 'Corporate Agenda' }), el('i', { textContent: 'On real paper.' })), get), el('p', { className: 'or2', textContent: 'or donate crypto' }), box);
+    } });
 }
-$('#support').onclick = support; $('#px').onclick = () => $('#card .bt button:last-child').click();
+$('#support').onclick = support; $('#agenda').onclick = corporatize; $('#px').onclick = () => $('#card .bt button:last-child').click();
 /* ---------- guide */
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, coinIcon = g => { g.ell(50, 50, 34, 34, '#ffd21f', 6); g.txt('€', 50, 50, 46, INK, 'Nunito'); };
@@ -483,5 +492,5 @@ function boot(d) { home(); if (d && d.g) { who = d.who; av = Math.max(0, AVATARS
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; if (open_) fit(); if (mode === 'play') panel(); }, () => {});
 requestAnimationFrame(frame);
-if (location.hash === '#dev') window.__game = { pop, support, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, shop, talkHR, exam, course, headhunter, badge, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
+if (location.hash === '#dev') window.__game = { pop, support, corporatize, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, shop, talkHR, exam, course, headhunter, badge, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
 }
