@@ -74,7 +74,7 @@ class Game {
   constructor(av, rnd) {
     this.av = av || AVATARS[0]; const s = this.av.s; [this.w, this.i, this.n, this.m, this.cash] = s; this.rnd = rnd || Math.random;
     this.L = 1; this.top = 1; this.mo = 0; this.ready = {}; this.since = 0; this.stuck = 0; this.low = 0; this.complaints = 0; this.under = 0; this.nr = 0; this.list = false; this.saved = false;
-    this.favored = this.bribed = false; this.badges = RULES.badges; this.boss = 0; this.order = [...Array(12).keys()].sort(() => this.rnd() - .5); this.dead = null; this.last = ''; this.safe = 0; this.nextEvent = 23 + Math.floor(this.rnd() * 4); this.met = false; this.nextPass = 56 + Math.floor(this.rnd() * 14); this.nextAsk = RULES.calm + 17; this.hush = 0; this.deck = []; this.asks = []; this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
+    this.favored = this.bribed = false; this.badges = RULES.badges; this.boss = 0; this.order = [...Array(12).keys()].sort(() => this.rnd() - .5); this.dead = null; this.last = ''; this.safe = 0; this.nextEvent = 23 + Math.floor(this.rnd() * 4); this.nextPass = 56 + Math.floor(this.rnd() * 14); this.nextAsk = RULES.calm + 9; this.hush = 0; this.deck = []; this.asks = []; this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
   }
   get title() { return TITLES[this.L - 1]; }
   get years() { return Math.floor(this.mo / 12); }
@@ -141,14 +141,14 @@ class Game {
       if (this.nr === 1) out.push({ list: 'first', p }); else if (!hit) { out.push({ list: 'safe', p }); this.complaints = 0; } else if (this.av.uncle && !this.saved) { this.saved = true; out.push({ list: 'uncle', p }); } else { this.list = true; out.push({ list: 'hit', p }); }
       this.hush = this.mo; return out;
     }
-    if (out.length) this.hush = this.mo; if (early && !this.met && !out.length && this.mo >= this.nextEvent) { this.met = true; this.nextEvent = K.calm + 7; this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); return [{ event: this.deck.pop() }]; } // one situation before the first restructuring
-    if (out.length || early || this.safe > this.mo || this.left < 3 || this.mo - this.hush < 4) return out;
-    const ramp = Math.max(0, 8 - 6 * (this.mo - K.calm) / 12); // few in year 3, full speed soon after year 4
+    if (out.length) this.hush = this.mo; if (early && this.mo >= 23 && !out.length && this.safe <= this.mo && this.left > 2 && this.mo >= this.nextEvent) { this.nextEvent = this.mo + 7 + Math.floor(this.rnd() * 3); this.hush = this.mo; if (!this.deck.length) this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); return [{ event: this.deck.pop() }]; } // nothing in the first minute, then one or two situations before the first restructuring
+    if (out.length || early || this.safe > this.mo || this.left < 3 || this.mo - this.hush < 3) return out;
+    const ramp = Math.max(0, 4 - 3 * (this.mo - K.calm) / 12); // a little calmer in year 3, full speed soon after year 4
     if (this.mo >= this.nextPass) { this.nextPass = this.mo + 62 + Math.floor(this.rnd() * 30); this.hush = this.mo; return [{ password: 1 }]; } // the password expires every 5 to 8 years
     if (this.mo >= this.nextAsk) {
-      this.nextAsk = this.mo + (this.w > 80 || this.av.extra ? 8 : 11) + Math.round(ramp) + Math.floor(this.rnd() * 4); this.hush = this.mo; if (!this.asks.length) this.asks = ASKS.map((_, k) => k).sort(() => this.rnd() - .5); out.push({ ask: this.asks.pop() });
+      this.nextAsk = this.mo + (this.w > 80 || this.av.extra ? 7 : 9) + Math.round(ramp) + Math.floor(this.rnd() * 4); this.hush = this.mo; if (!this.asks.length) this.asks = ASKS.map((_, k) => k).sort(() => this.rnd() - .5); out.push({ ask: this.asks.pop() });
     } else if (this.mo >= this.nextEvent) {
-      this.nextEvent = this.mo + 7 + Math.round(ramp) + Math.floor(this.rnd() * 4); this.hush = this.mo; if (!this.deck.length) this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); out.push({ event: this.deck.pop() });
+      this.nextEvent = this.mo + 6 + Math.round(ramp) + Math.floor(this.rnd() * 3); this.hush = this.mo; if (!this.deck.length) this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); out.push({ event: this.deck.pop() });
     }
     return out;
   }

@@ -309,7 +309,7 @@ const WORKS = {
     tile.onpointermove = e => { if (!drag) return; const r = drag[0]; drag[1] = 1; tile.style.left = cl((e.clientX - r.left) / r.width, .12, .88) * 100 + '%'; tile.style.top = cl((e.clientY - r.top) / r.height, .2, .85) * 100 + '%'; };
     tile.onpointerup = tile.onpointercancel = () => { if (!drag) return; drag = null; const x = parseFloat(tile.style.left); tile.classList.add('go'); if (dir > 0 ? x > 52 : x < 48) drop(); else tile.style.left = dir > 0 ? '25%' : '75%'; };
     tile.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(); } };
-    const msg = el('p', { textContent: 'Drag the number to the other box.' }); put(); box.append(msg, pad); box.style.gridTemplateRows = 'auto minmax(0,1fr)'; box.style.alignContent = 'stretch';
+    const msg = el('p', { textContent: 'Drag the number to the other box.' }); put(); box.append(msg, pad);
   },
   mail(box, done) { // slow and correct, or fast with the elbows and full of mistakes
     const txt = LETTERS[V.say++ % LETTERS.length], body = el('span'), page = el('div', { id: 'mail' }, el('i', { textContent: 'To: everybody' }), body, el('u')), KEYS = 'asdfghjklqwertyuiopzxcvbnm'; page.style.whiteSpace = 'pre-wrap'; let n = 0, acc = 0, bad = 0, over = false, k = 0;
@@ -320,7 +320,7 @@ const WORKS = {
     let n = 0, x = 50, want = Math.random() < .5 ? -1 : 1, busy = 0; const logo = el('b', { className: 'lf' }), s = el('div', { id: 'slide' }, logo), p = el('p'), W = ['A little to the ', 'No. A little to the ', 'Hmm. Back to the ', 'Almost. More to the ', 'One last time, to the '];
     const msg = () => { p.textContent = ''; p.append(el('b', { textContent: W[n] + (want < 0 ? 'left' : 'right') + '.' })); };
     const go = d => { if (n > 4) return; x += d * 5; logo.style.left = x + '%'; if (d !== want) { Snd.fx('nope'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; } Snd.fx('tick'); n++; if (n > 4) { p.firstChild.textContent = 'Perfect. Like yesterday.'; done(); return; } want = Math.random() < .3 ? want : -want; msg(); };
-    msg(); box.append(p, s, el('div', { className: 'g2' }, el('button', { className: 'bl', textContent: '\u25C0 LEFT', onclick: () => go(-1) }), el('button', { className: 'bl', textContent: 'RIGHT \u25B6', onclick: () => go(1) })));
+    msg(); box.append(p, s, el('div', { className: 'g2' }, el('button', { className: 'bl', textContent: '\u25C0\uFE0E LEFT', onclick: () => go(-1) }), el('button', { className: 'bl', textContent: 'RIGHT \u25B6\uFE0E', onclick: () => go(1) })));
   },
   pdf(box, done) {
     let v = 0, wait = 0, trap = true, over = false; const i = el('i'), t = el('b'), bar = el('div', { className: 'prog' }, i, t), p = el('p', { textContent: 'Converting a PDF to PDF.' }), b = el('button', { className: 'or big', textContent: 'WAIT HARDER' });
@@ -339,7 +339,7 @@ function openFile(id, b) {
   if (mode !== 'play' || open_ || paused || V.spin) return; if (id === 'give') return act('delegate', null, b);
   Snd.fx('tap'); const box = el('div', { className: 'in' }), x = el('button', { textContent: 'X', ariaLabel: 'Close' }), win = el('div', { id: 'win' }, el('header', {}, FILES.find(f => f[0] === id)[1], x), box), job = V.work = { id, over: false }; V.label = null;
   const close = () => { if (V.work === job) V.work = null; if (tab === 'desk' && mode === 'play') panel(); }; x.onclick = () => { Snd.fx('tap'); close(); };
-  job.step = WORKS[id](box, () => { if (job.over) return; job.over = true; act('task', id); setTimeout(close, 800); }); $('#icons').replaceWith(win);
+  job.step = WORKS[id](box, () => { if (job.over) return; job.over = true; act('task', id); setTimeout(close, 800); }); $('#icons').replaceWith(win); $('#panel').classList.add('work');
 }
 /* ---------- panels */
 const B = (cls, a, main, sub) => { const b = el('button', { className: cls }, main); if (sub) b.append(el('small', { textContent: sub })); b.append(el('span', { className: 'cd' }), el('span', { className: 'left' })); b.onclick = () => act(a, null, b); ui.b.push([b, a]); return b; };
