@@ -30,7 +30,7 @@ function size() {
   else { k = ch / H; const full = W * k; if (full < cw) { k = cw / W; ox = 0; } else ox = (cw - full) / 2; }
   VIEW = { k, ox, oy: V.tall ? 0 : (ch - H * k) * (mode === "play" ? .3 : .5) };
 }
-new ResizeObserver(size).observe(app);
+new ResizeObserver(() => { size(); names(); }).observe(app);
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1f3fa8'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(VIEW.k, 0, 0, VIEW.k, VIEW.ox, VIEW.oy);
   const s = mode === 'title' ? (V.tall ? 'titleTall' : 'title') : mode === 'end' ? (G.dead === 'lobster' ? 'endLobster' : 'endOutrage') : tab;
@@ -159,8 +159,7 @@ const GUIDE = [
 ];
 function guide(done = 'GOT IT') { GUIDE.forEach((s, i) => pop({ ...s, step: i, a: i < 2 ? [[`NEXT (${i + 1} OF 3)`, () => {}, 'gr'], ['Skip', () => { queue = queue.filter(q => q.step === undefined); }, 'plain']] : [[done, () => {}, 'gr']] })); try { localStorage.setItem('europoorland.guide', 1); } catch (e) {} }
 /* ---------- panels */
-const names = () => { for (const b of document.querySelectorAll('#panel .g3 button, #panel .g4 button')) { b.style.fontSize = ''; for (let i = 0, s = parseFloat(getComputedStyle(b).fontSize); i < 10 && b.scrollWidth > b.clientWidth; i++) b.style.fontSize = (s -= .6) + 'px'; } }; // long names get smaller, never cut
-addEventListener('resize', names);
+function names() { for (const b of document.querySelectorAll('#panel .g3 button, #panel .g4 button')) { b.style.fontSize = ''; for (let i = 0, s = parseFloat(getComputedStyle(b).fontSize); i < 10 && b.scrollWidth > b.clientWidth; i++) b.style.fontSize = (s -= .6) + 'px'; } } // long names get smaller, never cut
 const B = (cls, a, arg, main, sub, up) => { const b = el('button', { className: cls }); if (up) b.append(el('em', { textContent: up })); b.append(main); if (sub) b.append(el('small', { textContent: sub })); b.append(el('span', { className: 'cd' }), el('span', { className: 'left' })); b.onclick = () => act(a, arg, b); ui.b.push([b, a, arg]); return b; };
 function panel() {
   const p = $('#panel'); p.className = ''; ui = { b: [] }; p.scrollTop = 0; let k = [];
@@ -187,7 +186,7 @@ function meters() {
 }
 /* ---------- start */
 function play() {
-  Snd.start(); G = new Game(); const c = V.chair; V = view(); V.chair = c + 1; mode = 'play'; tab = 'commission'; acc = 0; paused = false; queue = []; open_ = null; let intro = !seen.intro; seen = { intro: 1 }; $('#pop').hidden = true; $('#hud').hidden = $('#tabs').hidden = false; CITIES.forEach(cityImage); panel(); size(); Snd.music(tab);
+  Snd.start(); G = new Game(); const c = V.chair; V = view(); V.chair = c + 1; mode = 'play'; tab = 'commission'; acc = 0; paused = false; queue = []; open_ = null; let intro = !seen.intro; seen = { intro: 1 }; $('#pop').hidden = true; $('#hud').hidden = $('#tabs').hidden = false; CITIES.forEach(cityImage); panel(); size(); names(); Snd.music(tab);
   if (intro) guide('LET ME GOVERN');
 }
 function home() {
