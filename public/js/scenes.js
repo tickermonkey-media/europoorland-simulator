@@ -185,3 +185,12 @@ function drawFace(g, o, t) {
   g.at(890, 3330, 6); char(g, CAST.MARIO, 0, 0, { t, mood: m, ang: o > 60 ? (o - 60) / 32 : 0, brow: o < 35 ? .5 : o > 60 ? -.5 : 0, lid: o > 35 && o < 60 ? .25 : 0, red: o > 55 ? cl((o - 55) / 45) : 0, noleg: true, talk: o > 80 ? .5 + .5 * Math.sin(t * 15) : 0, look: [.2, .1] }); g.rest();
 }
 if (typeof document !== 'undefined' && document.fonts) document.fonts.ready.then(() => { for (const k in LAYER) LAYER[k] = null; });
+
+/* the Europoor Agenda: the notebook sold to support the project. 300 x 420, the middle at x, y */
+function agenda(g, x, y, s = 1, r = 0) {
+  g.at(x, y, s, null, r); g.rr(-138, -196, 300, 420, 16, 'rgba(0,0,0,.25)', 0); g.poly([[62, 200], [104, 200], [104, 262], [83, 244], [62, 262]], '#d9483b', 6); g.rr(-140, -202, 292, 412, 12, '#e8e0cc', 7); for (let i = 0; i < 3; i++) g.ln([[146 - i * 5, -188], [146 - i * 5, 196]], '#b8ad94', 2.5); g.rr(-150, -210, 286, 420, 16, '#2f55b8', 8);
+  g.rect(-146, -200, 34, 400, '#1f3fa8'); g.ln([[-112, -204], [-112, 204]], INK, 4); lobster(g, 12, -116, .5, 0); g.rr(-94, -22, 212, 116, 10, '#fff6dc', 6); g.txt('EUROPOOR', 12, 14, 40, INK); g.txt('AGENDA', 12, 58, 50, '#d9483b'); g.txt('Page 1', 12, 132, 24, '#ffffff', 'Nunito'); g.txt('of 42,000', 12, 160, 24, '#ffffff', 'Nunito');
+  g.rest();
+}
+/* the leaf of BS Inc., the company in the sister game */
+function bsleaf(g, x, y, s = 1, r = .35, c = '#8a4fc0') { g.at(x, y, s, null, r); g.ln([[0, 78], [0, 30]], INK, 15); g.ln([[0, 78], [0, 30]], c, 6); g.blob([[0, 54], [-34, 26], [-40, -14], [-20, -52], [0, -84], [20, -52], [40, -14], [34, 26]], c, 6); g.ln([[0, 50], [0, -52]], '#ffffff', 5); for (const [y, d] of [[26, 20], [0, 22], [-24, 15]]) { g.ln([[0, y], [-d, y - 18]], '#ffffff', 4); g.ln([[0, y], [d, y - 18]], '#ffffff', 4); } g.rest(); }

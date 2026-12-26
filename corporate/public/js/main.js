@@ -148,6 +148,7 @@ function month() {
     if (e.stuck) { floatIt({ i: -6 }); const S = [['You should do something', 'You have had the same title for too long.\nPeople think you like it here.'], ['Still the same title?', 'Your mother asked.\nThe company asked too.'], ['You are part of the furniture', 'Facilities put a sticker on you.\nIt has a number.']][Math.min(2, e.stuck - 1)]; pop({ title: S[0], text: S[1], ch: e.stuck === 3 ? STAFF[5].ch : boss().ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp', body: () => chips({ i: -6 }) }); }
     if (e.idle) { floatIt({ i: -6 }); pop({ title: 'Are you still there?', text: 'You have not moved for months.\nThe lights went off. They have a sensor.', ch: STAFF[5].ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp', body: () => chips({ i: -6 }) }); }
     if (e.gift) pop(e.gift === 5 ? { title: '5 years! You get a mug', text: 'It has your name on it.\nAlmost.', draw: PICS.mug, sfx: 'win' } : e.gift === 10 ? { title: '10 years! You get a pen', text: 'It is a very good pen.\nIt does not write.', draw: PICS.pen, sfx: 'win' } : { title: '20 years! There is cake', text: 'It was for somebody else.\nYou may have the corner.', ch: STAFF[7].ch, mood: 'grin', bg: '#ffd21f', sfx: 'win' });
+    if (e.gift === 20) coffee();
     if (e.retire) pop({ title: 'You can retire!', text: `The retirement age has just moved to year ${e.retire + 10}.\nThe cake has been canceled.`, ch: STAFF[7].ch, mood: 'smile', bg: '#7a4fa0', sfx: 'womp' });
     if ('ask' in e) { const A = ASKS[e.ask], S = STAFF[A.who], y = G.askEff(true), n = G.askEff(false); pop({ tag: 'A SMALL FAVOR', title: 'Can you take on more work?', text: `${A.x}\n${S.n}.`, ch: S.ch, mood: 'grin', pose: 'hold', bg: '#8fd0ea', a: [['Of course!', () => floatIt(G.answer(y)), '', y], ['Sorry, I am full', () => floatIt(G.answer(n)), 'bl', n]] }); }
     if ('event' in e) { const E = EVENTS[e.event]; pop({ tag: 'SITUATION', title: E.t, text: E.x.replace('Dear player', 'Dear ' + V_NAME()), ch: face(E.who), mood: 'flat', bg: '#ffb35a', a: ['a', 'b'].map((s, i) => [E[s][0], () => { floatIt(G.answer(E[s][1])); if (E[s][2] === 'star' && !G.star) badge(); }, i ? 'bl' : '', E[s][1]]) }); }
@@ -341,28 +342,44 @@ $('#share').onclick = () => shareIt($('#share b'));
 /* ---------- the two windows of the black banner: Support Us and Corporatize Yourself */
 function extra(o) { // over anything that is open, which comes back after
   Snd.start(); Snd.fx('tap'); if (open_ && open_.sup) { if (!open_.own || open_.own === o.own) return; open_ = null; queue.unshift(o); return next(); }
-  if (open_) { queue.unshift(o, open_); open_ = null; next(); } else pop(o);
+  if (open_) queue.unshift(o, open_); else queue.unshift(o); open_ = null; next();
 }
+/* the crypto addresses */
+function wallet() {
+  const box = el('div', { id: 'sup' }), draw = () => {
+    const w = WALLETS[coin], copy = el('button', { className: 'y', textContent: `COPY ${w.id} ADDRESS` }), code = el('code', { textContent: w.addr });
+    copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(w.addr); ok = true; } catch (e) { const s = getSelection(), g = document.createRange(); g.selectNodeContents(code); s.removeAllRanges(); s.addRange(g); try { ok = document.execCommand('copy'); } catch (e) {} } copy.textContent = ok ? 'COPIED! THANK YOU' : 'PRESS AND HOLD THE ADDRESS'; say(ok ? w.name + ' address copied' : ''); if (ok) Snd.fx('win'); setTimeout(() => copy.textContent = `COPY ${w.id} ADDRESS`, 2200); };
+    const tabs = el('div', { className: 'coins' }, ...WALLETS.map((x, i) => { const b = el('button', { textContent: x.name }); b.setAttribute('aria-pressed', i === coin); b.onclick = () => { coin = i; Snd.fx('tap'); draw(); }; return b; }));
+    const qr = el('div', { className: 'qr' }); qr.innerHTML = `<svg viewBox="-3 -3 ${w.n + 6} ${w.n + 6}" role="img" aria-label="${w.name} address as a square code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${w.n + 6}v${w.n + 6}h-${w.n + 6}z"/><path d="${w.qr}"/></svg>`;
+    box.replaceChildren(tabs, code, copy, qr, el('small', { textContent: `${w.note}. Other coins sent here will be lost.` }));
+  }; draw(); return box;
+}
+const away = (href, cls, text, label) => { const a = el('a', { className: 'btn ' + cls, href, target: '_blank', rel: 'noopener', textContent: text }); a.setAttribute('aria-label', label); return a; };
+const small = (w, h, f) => { const c = el('canvas', { width: w, height: h }); f(new Pen(c.getContext('2d'))); return c; };
+const cupPic = g => { g.ln([[42, 38], [36, 24], [44, 10]], '#c8b8a8', 6, true); g.ln([[66, 38], [60, 24], [68, 10]], '#c8b8a8', 6, true); g.rr(74, 62, 32, 38, 14, null, 15); g.rr(74, 62, 32, 38, 14, null, 6, '#d9483b'); g.rr(16, 48, 72, 74, 14, '#d9483b', 6); g.blob([[52, 104], [32, 84], [36, 70], [52, 76], [68, 70], [72, 84]], '#ffffff', 0); };
+const coinPic = g => { g.ell(60, 72, 44, 44, '#ffd21f', 7); g.ell(60, 72, 31, 31, null, 4); g.txt('B', 60, 73, 46, INK); };
 const buy = () => window.open(AGENDA.link, '_blank', 'noopener');
 function corporatize() {
   extra({ sup: 1, own: 'agenda', keep: 1, title: 'Corporatize yourself', text: 'The Corporate Agenda, on paper.\nFor meetings about meetings.\nEvery copy supports the project.', draw: PICS.agenda, a: [AGENDA.link ? ['GET IT ON AMAZON', buy, 'y'] : ['COMING SOON ON AMAZON', () => {}, 'y', null, 'The printer needs cyan.', true], ['BACK TO WORK', () => 'close', 'gr']] });
 }
 let coin = 0;
-function support() {
-  extra({ sup: 1, own: 'support', title: 'Support us', text: 'Two ways to keep BS Inc. in business:', ch: LOOKS.nephew, mood: 'grin', bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
+/* Support Us: a short list. Crypto opens the addresses in the same window. Ko-fi shows up when KOFI has a link */
+function support(view = 'list') {
+  extra({ sup: 1, own: 'support', title: 'Support us', text: 'Ways to keep BS Inc. in business:', ch: LOOKS.nephew, mood: 'grin', bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
     body: () => {
-      const box = el('div', { id: 'sup' }), draw = () => {
-        const w = WALLETS[coin], copy = el('button', { className: 'y', textContent: `COPY ${w.id} ADDRESS` }), code = el('code', { textContent: w.addr });
-        copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(w.addr); ok = true; } catch (e) { const s = getSelection(), g = document.createRange(); g.selectNodeContents(code); s.removeAllRanges(); s.addRange(g); try { ok = document.execCommand('copy'); } catch (e) {} } copy.textContent = ok ? 'COPIED! THANK YOU' : 'PRESS AND HOLD THE ADDRESS'; say(ok ? w.name + ' address copied' : ''); if (ok) Snd.fx('win'); setTimeout(() => copy.textContent = `COPY ${w.id} ADDRESS`, 2200); };
-        const tabs = el('div', { className: 'coins' }, ...WALLETS.map((x, i) => { const b = el('button', { textContent: x.name }); b.setAttribute('aria-pressed', i === coin); b.onclick = () => { coin = i; Snd.fx('tap'); draw(); }; return b; }));
-        const qr = el('div', { className: 'qr' }); qr.innerHTML = `<svg viewBox="-3 -3 ${w.n + 6} ${w.n + 6}" role="img" aria-label="${w.name} address as a square code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${w.n + 6}v${w.n + 6}h-${w.n + 6}z"/><path d="${w.qr}"/></svg>`;
-        box.replaceChildren(tabs, code, copy, qr, el('small', { textContent: `${w.note}. Other coins sent here will be lost.` }));
-      }; draw();
-      const c = el('canvas', { width: 120, height: 144 }), g = new Pen(c.getContext('2d')), get = el('button', { className: 'gr', textContent: AGENDA.link ? 'GET IT' : 'COMING SOON', disabled: !AGENDA.link, onclick: buy }); agenda(g, 58, 66, .285, .05); get.setAttribute('aria-label', AGENDA.link ? 'Get the Corporate Agenda on Amazon' : 'The Corporate Agenda is coming soon on Amazon');
-      return el('div', {}, el('div', { id: 'book' }, c, el('span', {}, el('b', { textContent: 'Corporate Agenda' }), el('i', { textContent: 'On real paper.' })), get), el('p', { className: 'or2', textContent: 'or donate crypto' }), box);
+      const line = (c, b, i, k) => el('div', { className: 'item' }, c, el('span', {}, el('b', { textContent: b }), el('i', { textContent: i })), k), get = el('button', { className: 'gr', textContent: AGENDA.link ? 'GET IT' : 'COMING SOON', disabled: !AGENDA.link, onclick: buy }), more = el('button', { className: 'gr', textContent: 'SHOW', onclick: () => { Snd.fx('tap'); show('crypto'); } });
+      get.setAttribute('aria-label', AGENDA.link ? 'Get the Corporate Agenda on Amazon' : 'The Corporate Agenda is coming soon on Amazon'); more.setAttribute('aria-label', 'Show the crypto addresses');
+      const box = el('div'), rows = [line(small(120, 144, g => agenda(g, 58, 66, .285, .05)), 'Corporate Agenda', 'On real paper.', get), ...(KOFI.link ? [line(small(120, 144, cupPic), 'Buy us a coffee', 'With a card.', away(KOFI.link, 'gr', 'COFFEE', 'Buy us a coffee on Ko-fi'))] : []), line(small(120, 144, coinPic), 'Donate crypto', 'Bitcoin, Ethereum or Solana.', more)];
+      const show = v => { box.replaceChildren(...(v === 'crypto' ? [wallet(), el('button', { className: 'plain2', textContent: 'Other ways to support us', onclick: () => { Snd.fx('tap'); show('list'); } })] : rows)); if (box.isConnected) { fit(); $('#card').scrollTop = 0; } }; show(view); return box;
     } });
 }
-$('#support').onclick = support; $('#agenda').onclick = corporatize; $('#px').onclick = () => $('#card .bt button:last-child').click();
+/* after 20 years at BS Inc. */
+function coffee() {
+  const crypto = () => support('crypto'), page = () => { window.open(KOFI.link, '_blank', 'noopener'); pop({ title: 'The coffee is in the other tab', text: 'The meeting about the coffee is here.', ch: STAFF[5].ch, mood: 'smile', bg: '#ffd21f', a: [['BACK TO WORK', () => {}, 'gr']] }); };
+  pop({ title: 'Buy us a coffee?', text: `20 years here, and you never paid for one.\nThe machine accepts ${KOFI.link ? 'cards and crypto' : 'crypto'}.`, draw: (g, t) => { g.rect(0, 0, 708, 280, '#ffb35a'); g.at(0, 0, .5); burstSmallAt(g, t, '#ffc27a'); mug(g, 690, 490, 4.6, '#d9483b', t); g.blob([[690, 420], [630, 362], [642, 316], [690, 336], [738, 316], [750, 362]], '#ffffff', 7); g.rest(); }, sfx: 'cash',
+    a: [['BUY US A COFFEE', KOFI.link ? page : crypto, 'y'], ...(KOFI.link ? [['PAY WITH CRYPTO', crypto, 'bl']] : []), ['I HAVE A THERMOS', () => {}, 'plain']] });
+}
+$('#support').onclick = () => support(); $('#agenda').onclick = corporatize; $('#px').onclick = () => $('#card .bt button:last-child').click();
 /* ---------- guide */
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, coinIcon = g => { g.ell(50, 50, 34, 34, '#ffd21f', 6); g.txt('€', 50, 50, 46, INK, 'Nunito'); };
@@ -492,5 +509,5 @@ function boot(d) { home(); if (d && d.g) { who = d.who; av = Math.max(0, AVATARS
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; if (open_) fit(); if (mode === 'play') panel(); }, () => {});
 requestAnimationFrame(frame);
-if (location.hash === '#dev') window.__game = { pop, support, corporatize, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, shop, talkHR, exam, course, headhunter, badge, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
+if (location.hash === '#dev') window.__game = { pop, support, corporatize, coffee, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, shop, talkHR, exam, course, headhunter, badge, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
 }

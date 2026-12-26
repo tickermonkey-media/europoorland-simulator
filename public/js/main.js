@@ -82,15 +82,15 @@ function act(a, arg, btn) {
 function pop(o) { queue.push(o); if (!open_) next(); }
 function first(k, title, text, ch, mood, delay = 1.5) { if (seen[k]) return; seen[k] = 1; const run = G; setTimeout(() => { if (G === run && mode === 'play') pop({ title, text, ch, mood }); }, delay * 1000); }
 function next() {
-  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.list ? 'slim list' : o.sup ? 'slim' : o.step !== undefined ? 'step' : ''; $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
-  const bt = $('#card .bt'); bt.replaceChildren(...(o.a || [['OK', () => {}, 'gr']]).map(([x, f, c, e]) => { const b = el('button', { textContent: x, className: c || '' }); if (e) b.append(chips(e)); b.style.background = { gr: 'var(--green)', bl: '#3f63b8', y: 'var(--yellow)' }[c] || 'var(--red)'; if (c === 'y') b.style.color = 'var(--ink)'; if (c === 'plain') b.className = 'plain', b.style.background = 'none'; b.onclick = () => { Snd.start(); Snd.fx('tap'); if (o.keep && f(b) !== 'close') return; if (!o.keep) f(b); open_ = null; next(); refresh(); if (mode === 'play' && G.dead) finish(); }; return b; }));
-  const c = $('#card'); c.style.animation = 'none'; fit(); c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); $('#card').scrollTop = 0; face2(0); bt.querySelector('button').focus({ preventScroll: true });
+  open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.list ? 'slim list' : o.sup && !o.draw ? 'slim' : o.step !== undefined ? 'step' : ''; $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
+  const bt = $('#card .bt'); bt.replaceChildren(...(o.a || [['OK', () => {}, 'gr']]).map(([x, f, c, e, note, off]) => { const b = el('button', { textContent: x, className: c || '', disabled: !!off }); if (note) b.append(el('small', { textContent: note })); if (e) b.append(chips(e)); b.style.background = { gr: 'var(--green)', bl: '#3f63b8', y: 'var(--yellow)' }[c] || 'var(--red)'; if (c === 'y') b.style.color = 'var(--ink)'; if (c === 'plain') b.className = 'plain', b.style.background = 'none'; b.onclick = () => { Snd.start(); Snd.fx('tap'); if (o.keep && f(b) !== 'close') return; if (!o.keep) f(b); open_ = null; next(); refresh(); if (mode === 'play' && G.dead) finish(); }; return b; }));
+  const c = $('#card'); c.style.animation = 'none'; fit(); c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); $('#card').scrollTop = 0; face2(0); bt.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
 }
 const fit = () => { const c = $('#card'); c.classList.remove('tight', 'tiny'); for (const k of ['tight', 'tiny']) if (c.scrollHeight > c.clientHeight + 1) c.classList.add(k); }; // a pop up that does not fit gets smaller
 addEventListener('resize', () => { if (open_) fit(); });
 function face2(t) { // the head in the pop up
   if (!open_) return; const x = $('#pcv').getContext('2d'), g = new Pen(x), o = open_; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = o.bg || '#8fd0ea'; x.fillRect(0, 0, 708, 280); x.save(); x.scale(.42, .42); burstSmall(g, t, o.bg || '#8fd0ea'); x.restore();
-  if (o.lob) lobster(g, 354, 160, .72, t); else char(g, o.ch || CAST.MARIO, 344, 640 + (((o.ch || CAST.MARIO).leg ?? 150) - 150 + ((o.ch || CAST.MARIO).th ?? 185) - 185) * 1.16 + (o.ch && o.ch.hat ? 50 : 0), { s: 1.16, t, noleg: true, g: o.pose || 'chest', mood: o.mood || 'smile', talk: t < 1.6 ? Math.max(0, .5 + .5 * Math.sin(t * 18)) : 0, ang: o.mood === 'teeth' ? 1 : 0, brow: .3, sweat: o.mood === 'wavy' ? 1 : 0 });
+  if (o.draw) o.draw(g, t); else if (o.lob) lobster(g, 354, 160, .72, t); else char(g, o.ch || CAST.MARIO, 344, 640 + (((o.ch || CAST.MARIO).leg ?? 150) - 150 + ((o.ch || CAST.MARIO).th ?? 185) - 185) * 1.16 + (o.ch && o.ch.hat ? 50 : 0), { s: 1.16, t, noleg: true, g: o.pose || 'chest', mood: o.mood || 'smile', talk: t < 1.6 ? Math.max(0, .5 + .5 * Math.sin(t * 18)) : 0, ang: o.mood === 'teeth' ? 1 : 0, brow: .3, sweat: o.mood === 'wavy' ? 1 : 0 });
 }
 function burstSmall(g, t, c) { const x = g.c; x.fillStyle = lt(c, .22); x.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI + t * .15; x.moveTo(843, 380); x.lineTo(843 + Math.cos(a) * 1200, 380 + Math.sin(a) * 1200); x.lineTo(843 + Math.cos(a + PI / 14) * 1200, 380 + Math.sin(a + PI / 14) * 1200); } x.fill(); }
 /* ---------- one month */
@@ -120,9 +120,11 @@ function finish() {
   const p = $('#panel'); p.className = 'end'; p.id = 'panel';
   p.replaceChildren(el('h1', { textContent: lob ? 'NO LOBSTERS. NO CAVIAR.' : 'THE CITIZENS CAME FOR DINNER' }), el('p', { className: 'msg', textContent: lob ? 'The Euro leaders are furious, so they are dismantling the Europoor institutions. Now.' : 'They brought their own forks.' }),
     el('div', { className: 'stats' }, el('div', {}, el('b', { textContent: shortLong(G.m) }), 'in power'), el('div', {}, el('b', { textContent: fmt(G.R) }), 'regulations'), el('div', {}, el('b', { textContent: shortLong(best) }), rec ? 'new record!' : 'your record')),
-    el('p', { textContent: 'You leave as: ' + rank }), ranking(p => { result = txt + `, ${nth(p.me.place)} of ${fmt(p.total)} players` + link; }), el('div', { className: 'g2 go' }, el('button', { className: 'gr big', textContent: 'GOVERN AGAIN', onclick: () => { Snd.fx('tap'); play(); } }), share));
+    el('p', { textContent: 'You leave as: ' + rank }), invite(), ranking(p => { result = txt + `, ${nth(p.me.place)} of ${fmt(p.total)} players` + link; }), el('div', { className: 'g2 go' }, el('button', { className: 'gr big', textContent: 'GOVERN AGAIN', onclick: () => { Snd.fx('tap'); play(); } }), share));
   p.scrollTop = 0; size(); say('Game over. ' + p.querySelector('.msg').textContent);
 }
+/* the invitation to the sister game */
+function invite() { const a = away(CORPORATE, 'inv', '', 'Play Corporate Simulator, our other game'); a.append(small(96, 108, g => bsleaf(g, 46, 56, .58)), el('span', {}, el('b', { textContent: 'Enjoyed Europoorland?' }), el('i', { textContent: 'Now survive a real job: try Corporate Simulator.' })), el('u', { textContent: 'PLAY' })); return a; }
 /* ---------- ranking of all players. The server is in functions/api/ranking.js. No server, no ranking: the game goes on */
 let run = null, pid = '';
 try { pid = localStorage.getItem('europoorland.player') || ''; } catch (e) {}
@@ -167,20 +169,40 @@ async function shareIt(b) {
 $('#share').onclick = () => shareIt($('#share b'));
 /* ---------- support window */
 let coin = 0;
-function support() {
-  Snd.start(); Snd.fx('tap'); if (open_ && open_.sup) return; const o = { sup: 1, title: 'Support the project', text: 'This game is free. If you enjoyed it, you can donate crypto. We accept Bitcoin, Ethereum and Solana.', lob: 1, bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
-    body: () => {
-      const box = el('div', { id: 'sup' }), draw = () => {
-        const w = WALLETS[coin], copy = el('button', { className: 'y', textContent: `COPY ${w.id} ADDRESS` }), code = el('code', { textContent: w.addr });
-        copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(w.addr); ok = true; } catch (e) { const s = getSelection(), g = document.createRange(); g.selectNodeContents(code); s.removeAllRanges(); s.addRange(g); try { ok = document.execCommand('copy'); } catch (e) {} } copy.textContent = ok ? 'COPIED! THANK YOU' : 'PRESS AND HOLD THE ADDRESS'; say(ok ? w.name + ' address copied' : ''); if (ok) Snd.fx('win'); setTimeout(() => copy.textContent = `COPY ${w.id} ADDRESS`, 2200); };
-        const tabs = el('div', { className: 'coins' }, ...WALLETS.map((x, i) => { const b = el('button', { textContent: x.name }); b.setAttribute('aria-pressed', i === coin); b.onclick = () => { coin = i; Snd.fx('tap'); draw(); }; return b; }));
-        const qr = el('div', { className: 'qr' }); qr.innerHTML = `<svg viewBox="-3 -3 ${w.n + 6} ${w.n + 6}" role="img" aria-label="${w.name} address as a square code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${w.n + 6}v${w.n + 6}h-${w.n + 6}z"/><path d="${w.qr}"/></svg>`;
-        box.replaceChildren(tabs, code, copy, qr, el('small', { textContent: `${w.note}. Other coins sent here will be lost.` }));
-      }; draw(); return box;
-    } };
-  if (open_) { queue.unshift(o, open_); open_ = null; next(); } else pop(o);
+function extra(o) { // over anything that is open, which comes back after
+  Snd.start(); Snd.fx('tap'); if (open_ && open_.sup) { if (!open_.own || open_.own === o.own) return; open_ = null; queue.unshift(o); return next(); }
+  if (open_) queue.unshift(o, open_); else queue.unshift(o); open_ = null; next();
 }
-$('#support').onclick = support; $('#px').onclick = () => $('#card .bt button:last-child').click();
+/* the crypto addresses */
+function wallet() {
+  const box = el('div', { id: 'sup' }), draw = () => {
+    const w = WALLETS[coin], copy = el('button', { className: 'y', textContent: `COPY ${w.id} ADDRESS` }), code = el('code', { textContent: w.addr });
+    copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(w.addr); ok = true; } catch (e) { const s = getSelection(), g = document.createRange(); g.selectNodeContents(code); s.removeAllRanges(); s.addRange(g); try { ok = document.execCommand('copy'); } catch (e) {} } copy.textContent = ok ? 'COPIED! THANK YOU' : 'PRESS AND HOLD THE ADDRESS'; say(ok ? w.name + ' address copied' : ''); if (ok) Snd.fx('win'); setTimeout(() => copy.textContent = `COPY ${w.id} ADDRESS`, 2200); };
+    const tabs = el('div', { className: 'coins' }, ...WALLETS.map((x, i) => { const b = el('button', { textContent: x.name }); b.setAttribute('aria-pressed', i === coin); b.onclick = () => { coin = i; Snd.fx('tap'); draw(); }; return b; }));
+    const qr = el('div', { className: 'qr' }); qr.innerHTML = `<svg viewBox="-3 -3 ${w.n + 6} ${w.n + 6}" role="img" aria-label="${w.name} address as a square code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${w.n + 6}v${w.n + 6}h-${w.n + 6}z"/><path d="${w.qr}"/></svg>`;
+    box.replaceChildren(tabs, code, copy, qr, el('small', { textContent: `${w.note}. Other coins sent here will be lost.` }));
+  }; draw(); return box;
+}
+const away = (href, cls, text, label) => { const a = el('a', { className: 'btn ' + cls, href, target: '_blank', rel: 'noopener', textContent: text }); a.setAttribute('aria-label', label); return a; };
+const small = (w, h, f) => { const c = el('canvas', { width: w, height: h }); f(new Pen(c.getContext('2d'))); return c; };
+const cupPic = g => { g.ln([[42, 38], [36, 24], [44, 10]], '#c8b8a8', 6, true); g.ln([[66, 38], [60, 24], [68, 10]], '#c8b8a8', 6, true); g.rr(74, 62, 32, 38, 14, null, 15); g.rr(74, 62, 32, 38, 14, null, 6, '#d9483b'); g.rr(16, 48, 72, 74, 14, '#d9483b', 6); g.blob([[52, 104], [32, 84], [36, 70], [52, 76], [68, 70], [72, 84]], '#ffffff', 0); };
+const coinPic = g => { g.ell(60, 72, 44, 44, '#ffd21f', 7); g.ell(60, 72, 31, 31, null, 4); g.txt('B', 60, 73, 46, INK); };
+const buy = () => window.open(AGENDA.link, '_blank', 'noopener');
+function europoorize() {
+  extra({ sup: 1, own: 'agenda', keep: 1, title: 'Europoorize yourself', text: 'The Europoor Agenda, on paper.\nIt complies with everything.\nEvery copy supports the project.', bg: '#ffd21f', draw: (g, t) => { g.at(0, 0, .5); char(g, CAST.JOAO, 380, 680, { s: 1.12, t, noleg: true, g: 'present', mood: 'grin', talk: t < 1.6 ? Math.max(0, .5 + .5 * Math.sin(t * 18)) : 0 }); agenda(g, 860, 286 + Math.sin(t * 2.4) * 7, 1.12 * back(t / .4), .07); g.rest(); },
+    a: [AGENDA.link ? ['GET IT ON AMAZON', buy, 'y'] : ['COMING SOON ON AMAZON', () => {}, 'y', null, 'Waiting for 14 permits.', true], ['BACK TO POWER', () => 'close', 'gr']] });
+}
+/* Support Us: a short list. Crypto opens the addresses in the same window. Ko-fi shows up when KOFI has a link */
+function support(view = 'list') {
+  extra({ sup: 1, own: 'support', title: 'Support us', text: 'Ways to pay for the lobsters:', lob: 1, bg: '#ffd21f', a: [['CLOSE', () => {}, 'gr']],
+    body: () => {
+      const line = (c, b, i, k) => el('div', { className: 'item' }, c, el('span', {}, el('b', { textContent: b }), el('i', { textContent: i })), k), get = el('button', { className: 'gr', textContent: AGENDA.link ? 'GET IT' : 'COMING SOON', disabled: !AGENDA.link, onclick: buy }), more = el('button', { className: 'gr', textContent: 'SHOW', onclick: () => { Snd.fx('tap'); show('crypto'); } });
+      get.setAttribute('aria-label', AGENDA.link ? 'Get the Europoor Agenda on Amazon' : 'The Europoor Agenda is coming soon on Amazon'); more.setAttribute('aria-label', 'Show the crypto addresses');
+      const box = el('div'), rows = [line(small(120, 144, g => agenda(g, 58, 66, .285, .05)), 'Europoor Agenda', 'On real paper.', get), ...(KOFI.link ? [line(small(120, 144, cupPic), 'Buy us a coffee', 'With a card.', away(KOFI.link, 'gr', 'COFFEE', 'Buy us a coffee on Ko-fi'))] : []), line(small(120, 144, coinPic), 'Donate crypto', 'Bitcoin, Ethereum or Solana.', more), line(small(120, 144, g => bsleaf(g, 58, 74, .72)), 'Corporate Simulator', 'Our other game. Also free.', away(CORPORATE, 'gr', 'PLAY', 'Play Corporate Simulator'))];
+      const show = v => { box.replaceChildren(...(v === 'crypto' ? [wallet(), el('button', { className: 'plain2', textContent: 'Other ways to support us', onclick: () => { Snd.fx('tap'); show('list'); } })] : rows)); if (box.isConnected) { fit(); $('#card').scrollTop = 0; } }; show(view); return box;
+    } });
+}
+$('#support').onclick = () => support(); $('#agenda').onclick = europoorize; $('#px').onclick = () => $('#card .bt button:last-child').click();
 /* ---------- guide */
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, mad = o => (g, x) => { x.setTransform(.062, 0, 0, .062, -9, 0); drawFace(g, o, 1); };
@@ -222,7 +244,7 @@ function play() {
   if (intro) guide('LET ME GOVERN');
 }
 function home() {
-  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: play }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best ? el('p', { textContent: `Your record: ${howLong(best)} in power` }) : '')); size();
+  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: play }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best ? el('p', { textContent: `Your record: ${howLong(best)} in power` }) : '', away('https://x.com/GenevaInvestor', 'by', '@genevainvestor', 'GenevaInvestor on X'))); size();
 }
 $('#tabs').append(...TABS.map(([t, n]) => { const b = el('button', { textContent: '' }); b.dataset.t = t; b.setAttribute('role', 'tab'); b.append(el('canvas', { width: 120, height: 100 }), n, el('u')); b.onclick = () => go(t); return b; }));
 function go(t) { if (mode !== 'play' || open_) return; tab = t; if (t === 'parliament') V.lawPop = G.desk.length ? V.t : 0; V.label = null; Snd.fx('tap'); Snd.music(t); panel(); }
@@ -247,5 +269,5 @@ function boot(d) { home(); if (d && d.g) { seen = d.seen || {}; seen.intro = 1; 
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; names(); if (open_) fit(); }, () => {});
 requestAnimationFrame(frame);
-if (location.hash === '#dev') window.__game = { pop, support, guide, EV(n) { G.nextEvent = 0; G.deck = [n]; G.m = Math.max(G.m, 13); month(); }, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, get open() { return open_; }, step(s) { V.t += s; }, setTab(t) { tab = t; panel(); }, finish };
+if (location.hash === '#dev') window.__game = { pop, support, europoorize, guide, EV(n) { G.nextEvent = 0; G.deck = [n]; G.m = Math.max(G.m, 13); month(); }, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, get open() { return open_; }, step(s) { V.t += s; }, setTab(t) { tab = t; panel(); }, finish };
 }

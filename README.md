@@ -7,4 +7,4 @@ The whole game is in `public`, plain HTML and JavaScript with nothing to build. 
 * `public/js/logic.js`: the rules, numbers and situations
 * `public/js/rig.js` and `public/js/scenes.js`: the characters and places
 * `public/js/main.js`: buttons, meters and pop ups
-* `public/js/support.js`: donation addresses
+* `public/js/support.js`: donation addresses, the Ko-fi link (`KOFI`) and the Amazon link of the Europoor Agenda (`AGENDA`). Empty links: no Ko-fi button, and "coming soon" for the agenda
