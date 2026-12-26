@@ -23,7 +23,7 @@ let sharp = 2, late = .033; // on a slow phone the picture gets a little softer,
 const wide = () => innerWidth / innerHeight >= 1.25;
 function size() {
   const solo = mode !== 'play'; app.classList.toggle('solo', solo); app.classList.toggle('fin', mode === 'end'); let w = stage.clientWidth;
-  if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? .44 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
+  if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? (innerHeight < 600 ? .35 : .44) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
   const h = stage.clientHeight, d = Math.min(devicePixelRatio || 1, sharp), cw = Math.max(2, Math.round(w * d)), ch = Math.max(2, Math.round(h * d)); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; ctx.lineJoin = ctx.lineCap = 'round'; }
   V.tall = 0; let k, ox;
   if (mode === 'title' && w / h < 1.05) { k = cw / 1080; ox = 0; V.tall = ch / k; if (V.tall < 1430) { k = ch / 1430; ox = (cw - 1080 * k) / 2; V.tall = 1430; } }
@@ -84,8 +84,10 @@ function first(k, title, text, ch, mood, delay = 1.5) { if (seen[k]) return; see
 function next() {
   open_ = queue.shift() || null; const P = $('#pop'); P.hidden = !open_; if (!open_) return; const o = open_; $('#ptitle').textContent = o.title; $('#ptext').textContent = o.text || ''; $('#ptext').hidden = !o.text; $('#card').className = o.sup ? 'slim' : o.step !== undefined ? 'step' : ''; $('#px').hidden = !o.sup; $('#ptag').hidden = !o.tag; $('#ptag').textContent = o.tag || ''; $('#pbody').replaceChildren(...(o.body ? [o.body()] : [])); if (o.code) $('#pbody').append(el('code', { textContent: o.code }));
   const bt = $('#card .bt'); bt.replaceChildren(...(o.a || [['OK', () => {}, 'gr']]).map(([x, f, c, e]) => { const b = el('button', { textContent: x, className: c || '' }); if (e) b.append(chips(e)); b.style.background = { gr: 'var(--green)', bl: '#3f63b8', y: 'var(--yellow)' }[c] || 'var(--red)'; if (c === 'y') b.style.color = 'var(--ink)'; if (c === 'plain') b.className = 'plain', b.style.background = 'none'; b.onclick = () => { Snd.start(); Snd.fx('tap'); if (o.keep && f(b) !== 'close') return; if (!o.keep) f(b); open_ = null; next(); refresh(); if (mode === 'play' && G.dead) finish(); }; return b; }));
-  const c = $('#card'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); $('#card').scrollTop = 0; face2(0); bt.querySelector('button').focus({ preventScroll: true });
+  const c = $('#card'); c.style.animation = 'none'; fit(); c.style.animation = ''; if (mode === 'play') Snd.fx(o.sfx || 'pop'); $('#card').scrollTop = 0; face2(0); bt.querySelector('button').focus({ preventScroll: true });
 }
+const fit = () => { const c = $('#card'); c.classList.remove('tight', 'tiny'); for (const k of ['tight', 'tiny']) if (c.scrollHeight > c.clientHeight + 1) c.classList.add(k); }; // a pop up that does not fit gets smaller
+addEventListener('resize', () => { if (open_) fit(); });
 function face2(t) { // the head in the pop up
   if (!open_) return; const x = $('#pcv').getContext('2d'), g = new Pen(x), o = open_; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = o.bg || '#8fd0ea'; x.fillRect(0, 0, 708, 280); x.save(); x.scale(.42, .42); burstSmall(g, t, o.bg || '#8fd0ea'); x.restore();
   if (o.lob) lobster(g, 354, 160, .72, t); else char(g, o.ch || CAST.MARIO, 344, 640 + (((o.ch || CAST.MARIO).leg ?? 150) - 150 + ((o.ch || CAST.MARIO).th ?? 185) - 185) * 1.16 + (o.ch && o.ch.hat ? 50 : 0), { s: 1.16, t, noleg: true, g: o.pose || 'chest', mood: o.mood || 'smile', talk: t < 1.6 ? Math.max(0, .5 + .5 * Math.sin(t * 18)) : 0, ang: o.mood === 'teeth' ? 1 : 0, brow: .3, sweat: o.mood === 'wavy' ? 1 : 0 });
@@ -113,14 +115,24 @@ function month() {
 function finish() {
   if (mode !== 'play' || open_) return; mode = 'end'; V.end = V.t; V.label = null; queue = []; const yrs = G.years, rec = G.m > best; if (rec) { best = G.m; try { localStorage.setItem('europoorland.record', best); } catch (e) {} }
   $('#hud').hidden = $('#tabs').hidden = true; const lob = G.dead === 'lobster', rank = RANK.filter(r => yrs >= r[0]).pop()[1]; Snd.fx(lob ? 'crash' : 'womp'); Snd.music('title');
-  const txt = `I ran Europoorland for ${howLong(G.m)} and adopted ${fmt(G.R)} regulations. ${lob ? 'Then we ran out of lobsters.' : 'Then the citizens came for dinner.'} Final rank: ${rank}. ${SITE || '@genevainvestor'}`;
-  const share = el('button', { className: 'bl', textContent: 'SHARE' }); share.onclick = async () => { Snd.fx('tap'); let ok = false; if (SITE && navigator.share) try { await navigator.share({ text: txt }); ok = true; } catch (e) { if (e.name === 'AbortError') return; } if (!ok) try { await navigator.clipboard.writeText(txt); share.textContent = 'COPIED!'; } catch (e) { pop({ title: 'Copy this', text: 'Press and hold to copy.', code: txt, ch: CAST.PABLO, mood: 'grin' }); } };
+  const txt = `I ran Europoorland for ${howLong(G.m)} and adopted ${fmt(G.R)} regulations. ${lob ? 'Then we ran out of lobsters.' : 'Then the citizens came for dinner.'} Final rank: ${rank}. ${SITE}`;
+  const share = el('button', { className: 'bl', textContent: 'SHARE' }); result = txt; share.onclick = () => shareIt(share);
   const p = $('#panel'); p.className = 'end'; p.id = 'panel';
   p.replaceChildren(el('h1', { textContent: lob ? 'NO LOBSTERS. NO CAVIAR.' : 'THE CITIZENS CAME FOR DINNER' }), el('p', { className: 'msg', textContent: lob ? 'The Euro leaders are furious, so they are dismantling the Europoor institutions. Now.' : 'They brought their own forks.' }),
     el('div', { className: 'stats' }, el('div', {}, el('b', { textContent: shortLong(G.m) }), 'in power'), el('div', {}, el('b', { textContent: fmt(G.R) }), 'regulations'), el('div', {}, el('b', { textContent: shortLong(best) }), rec ? 'new record!' : 'your record')),
     el('p', { textContent: 'Final rank: ' + rank }), el('button', { className: 'gr big', textContent: 'GOVERN AGAIN', onclick: () => { Snd.fx('tap'); play(); } }), share);
   p.scrollTop = 0; size(); say('Game over. ' + p.querySelector('.msg').textContent);
 }
+/* ---------- share: the phone's own menu, or a copy on a computer */
+let result = '', sharing = false;
+const shareText = () => mode === 'end' ? result : mode === 'play' && G.m > 11 ? `I have run Europoorland for ${howLong(G.m)} and adopted ${fmt(G.R)} regulations. The citizens are still outside. ${SITE}` : `Can you run Europoorland without running out of lobsters? Nobody has ever won. ${SITE}`;
+async function shareIt(b) {
+  if (sharing) return; sharing = true; Snd.start(); Snd.fx('tap'); const txt = shareText(), was = paused, back = () => { if (sharing) { sharing = false; if (!open_) paused = was; } }; let done = false; paused = true; setTimeout(() => addEventListener('pointerdown', back, { once: true, capture: true }), 300); // the first touch after the menu restarts the clock, whatever the phone answers
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ text: txt }); done = true; } catch (e) { done = e.name === 'AbortError'; }
+  if (!done) try { await navigator.clipboard.writeText(txt); b.textContent = 'COPIED!'; say('Copied. Paste it anywhere.'); setTimeout(() => b.textContent = 'SHARE', 2200); } catch (e) { pop({ title: 'Copy this', text: 'Press and hold to copy.', code: txt, ch: CAST.PABLO, mood: 'grin' }); }
+  back();
+}
+$('#share').onclick = () => shareIt($('#share b'));
 /* ---------- support window */
 let coin = 0;
 function support() {
@@ -141,12 +153,14 @@ $('#support').onclick = support; $('#px').onclick = () => $('#card .bt button').
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, mad = o => (g, x) => { x.setTransform(.062, 0, 0, .062, -9, 0); drawFace(g, o, 1); };
 const GUIDE = [
-  { title: 'Keep 5 meters under control', ch: CAST.PRES, mood: 'grin', pose: 'present', body: () => el('ul', { className: 'gl' }, row(mad(90), 'Citizens outrage', 'Every new regulation pushes it up. Keep it low.'), row(ic('v'), 'Votes', 'You need 50 at each election, every 5 years.'), row(ic('c'), 'Political capital', 'Pays for new laws.'), row(ic('l'), 'Lobsters', 'Leaders eat them every month. Get more.'), row(ic('i'), 'Inflation', 'Keep it near 2%.')) },
-  { title: 'Run 4 institutions', ch: CAST.SPK, mood: 'smile', pose: 'nup', bg: '#ffb35a', body: () => el('ul', { className: 'gl' }, row(tc('commission'), 'Europoor Commission', 'Regulates everything. More lobsters, angrier citizens.'), row(tc('parliament'), 'Europoorparliament', 'Votes yes or no on every new law.'), row(tc('council'), 'Europoor Council', 'Has dinner. Change city every time.'), row(tc('bank'), 'Europoor Central Bank', 'Prints money now. Inflation comes later.')) },
-  { title: 'Last as long as you can', ch: CAST.MARIO, mood: 'teeth', pose: 'fists', bg: '#d9483b', text: 'Nobody has ever won this game. You only choose how late Europoorland collapses.', body: () => el('ul', { className: 'gl' }, row(mad(100), 'Outrage reaches 100', 'The citizens come for dinner. Game over.'), row(ic('l'), 'Lobsters reach 0', 'The leaders take the institutions apart. Game over.')) }
+  { title: 'Watch 5 meters', ch: CAST.PRES, mood: 'grin', pose: 'present', body: () => el('ul', { className: 'gl' }, row(mad(90), 'Citizens outrage', 'Regulations push it up.'), row(ic('v'), 'Votes', 'Win 50% every 5 years.'), row(ic('c'), 'Political capital', 'Pays for new laws.'), row(ic('l'), 'Lobsters', 'Never let them run out.'), row(ic('i'), 'Inflation', 'Keep it near 2%.')) },
+  { title: 'Run 4 institutions', ch: CAST.SPK, mood: 'smile', pose: 'nup', bg: '#ffb35a', body: () => el('ul', { className: 'gl' }, row(tc('commission'), 'Europoor Commission', 'Makes rules and lobsters.'), row(tc('parliament'), 'Europoorparliament', 'Votes on every new law.'), row(tc('council'), 'Europoor Council', 'Has dinner in new cities.'), row(tc('bank'), 'Europoor Central Bank', 'Cash now, inflation later.')) },
+  { title: 'Last as long as you can', ch: CAST.MARIO, mood: 'teeth', pose: 'fists', bg: '#d9483b', text: 'Nobody has ever won. The game is over when:', body: () => el('ul', { className: 'gl' }, row(mad(100), 'Outrage reaches 100', 'Citizens come for dinner.'), row(ic('l'), 'Lobsters reach 0', 'Leaders take it all apart.')) }
 ];
 function guide(done = 'GOT IT') { GUIDE.forEach((s, i) => pop({ ...s, step: i, a: i < 2 ? [[`NEXT (${i + 1} OF 3)`, () => {}, 'gr'], ['Skip', () => { queue = queue.filter(q => q.step === undefined); }, 'plain']] : [[done, () => {}, 'gr']] })); try { localStorage.setItem('europoorland.guide', 1); } catch (e) {} }
 /* ---------- panels */
+const names = () => { for (const b of document.querySelectorAll('#panel .g3 button, #panel .g4 button')) { b.style.fontSize = ''; for (let i = 0, s = parseFloat(getComputedStyle(b).fontSize); i < 10 && b.scrollWidth > b.clientWidth; i++) b.style.fontSize = (s -= .6) + 'px'; } }; // long names get smaller, never cut
+addEventListener('resize', names);
 const B = (cls, a, arg, main, sub, up) => { const b = el('button', { className: cls }); if (up) b.append(el('em', { textContent: up })); b.append(main); if (sub) b.append(el('small', { textContent: sub })); b.append(el('span', { className: 'cd' }), el('span', { className: 'left' })); b.onclick = () => act(a, arg, b); ui.b.push([b, a, arg]); return b; };
 function panel() {
   const p = $('#panel'); p.className = ''; ui = { b: [] }; p.scrollTop = 0; let k = [];
@@ -154,7 +168,7 @@ function panel() {
   if (tab === 'parliament') k = [ui.law = el('div', { id: 'law' }), el('div', { className: 'g2' }, B('gr big', 'yes', null, 'VOTE YES', 'to the Commission'), B('big', 'no', null, 'VOTE NO', 'to the Commission')), B('vi wide', 'draft', null, 'DRAFT YOUR OWN LAWS', 'Voters cheer. The Commission does not.'), ui.note = el('p')];
   if (tab === 'council') k = [el('p', { textContent: 'Tonight we eat in' }), el('div', { className: 'g4' }, ...CITIES.map(c => B('or', 'banquet', c, c.toUpperCase()))), B('bl wide', 'condemn', null, 'CONDEMN A WAR', 'With a very serious face.'), el('div', { className: 'g2' }, B('vi', 'paris', null, 'SPECIAL MEETING IN PARIS', 'About the next meeting.'), B('', 'chair', null, 'CHANGE THE ECB CHAIR', 'Costs 15 capital.'))];
   if (tab === 'bank') k = [B('gr big', 'print', null, 'PRINT MONEY', 'Everybody is happy. Prices go up later.'), B('big', 'hike', null, 'INCREASE INTEREST RATES', 'Prices calm down. Nobody else does.'), B('bl big', 'whatever', null, 'WHATEVER IT TAKES', 'Double the money. Once every 5 years.')];
-  p.replaceChildren(...k.filter(Boolean)); document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); refresh();
+  p.replaceChildren(...k.filter(Boolean)); document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); refresh(); names();
 }
 const span = m => m >= 12 ? Math.ceil(m / 12) + (Math.ceil(m / 12) > 1 ? ' years' : ' year') : m + (m > 1 ? ' months' : ' month');
 function refresh() {
@@ -162,7 +176,7 @@ function refresh() {
   for (const [b, a, arg] of ui.b || []) { const why = G.blocked(a), again = a === 'banquet' && G.cities.slice(-3).includes(arg); b.classList.toggle('no', !!why && why !== 'wait' || again); }
   if (ui.law) { const n = G.desk.length; ui.law.replaceChildren(el('b', { textContent: n ? 'THE ' + G.desk[0] + ' ACT' : 'NOTHING TO VOTE ON' }), el('span', { textContent: n ? (n > 1 ? `${n - 1} more on the desk` : 'Last one on the desk') : 'The Commission writes the laws.' })); }
   if (ui.note) ui.note.textContent = tab === 'commission' ? (law2 ? 'Every law costs 12 capital for now, not 6.' : 'Every law costs 6 capital. Then Parliament votes.') : (G.offended > G.m ? 'The Commission is still offended for ' + span(G.offended - G.m) + '.' : '');
-  const q = 60 - G.m % 60; $('#year').textContent = G.date; const n = q > 12 ? Math.ceil(q / 12) : q, u = q > 12 ? 'year' : 'month'; $('#vote').textContent = innerWidth < 620 ? `Vote: ${n} ${q > 12 ? 'yrs' : 'mo'}` : `Election in ${n} ${u}${n > 1 ? 's' : ''}`;
+  const q = 60 - G.m % 60; $('#year').textContent = G.date; const n = q > 12 ? Math.ceil(q / 12) : q, u = q > 12 ? 'year' : 'month'; $('#vote').textContent = innerWidth < 620 || innerHeight < 460 ? `Vote: ${n} ${q > 12 ? 'yrs' : 'mo'}` : `Election in ${n} ${u}${n > 1 ? 's' : ''}`;
   const bad = { commission: G.l < 25 && G.desk.length < 3 ? '!' : '', parliament: G.desk.length || '', council: G.l < 25 ? '!' : '', bank: Math.abs(G.i - 2) > 2.4 ? '!' : '' }; document.querySelectorAll('#tabs button').forEach(b => b.querySelector('u').textContent = b.dataset.t === tab && b.dataset.t !== 'parliament' ? '' : bad[b.dataset.t]);
 }
 function meters() {
@@ -200,7 +214,7 @@ function frame(now) {
 const hot = window.claude?.hot; try { hot?.snapshot(() => mode === 'play' ? { g: { ...G, rnd: 0 }, tab, seen, chair: V.chair, city: V.city } : {}); } catch (e) {}
 function boot(d) { home(); if (d && d.g) { seen = d.seen || {}; seen.intro = 1; play(); const s = d.seen; Object.assign(G, d.g, { rnd: Math.random }); seen = s || seen; V.chair = d.chair; V.city = d.city; V.count = G.R; tab = d.tab; panel(); } }
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; }, () => {});
+icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; names(); if (open_) fit(); }, () => {});
 requestAnimationFrame(frame);
 if (location.hash === '#dev') window.__game = { pop, support, guide, EV(n) { G.nextEvent = 0; G.deck = [n]; G.m = Math.max(G.m, 13); month(); }, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, get open() { return open_; }, step(s) { V.t += s; }, setTab(t) { tab = t; panel(); }, finish };
 }

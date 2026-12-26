@@ -141,10 +141,10 @@ const SCENES = {
   },
   titleTall(g, G, V) { // drawn in a 1080 wide space, for phones held upright
     const t = V.t; const h = V.tall;
-    { const c = g.c; c.save(); c.beginPath(); c.rect(0, 0, 1080, h); c.clip(); c.fillStyle = '#1f3fa8'; c.fillRect(0, 0, 1080, h); c.fillStyle = '#2a4fc0'; c.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI + t * .12; c.moveTo(540, h * .4); c.lineTo(540 + Math.cos(a) * 2400, h * .4 + Math.sin(a) * 2400); c.lineTo(540 + Math.cos(a + PI / 18) * 2400, h * .4 + Math.sin(a + PI / 18) * 2400); c.closePath(); } c.fill(); c.restore(); }
+    { const c = g.c; c.save(); c.beginPath(); c.rect(-1200, 0, 3480, h); c.clip(); c.fillStyle = '#1f3fa8'; c.fillRect(-1200, 0, 3480, h); c.fillStyle = '#2a4fc0'; c.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI + t * .12; c.moveTo(540, h * .4); c.lineTo(540 + Math.cos(a) * 2400, h * .4 + Math.sin(a) * 2400); c.lineTo(540 + Math.cos(a + PI / 18) * 2400, h * .4 + Math.sin(a + PI / 18) * 2400); c.closePath(); } c.fill(); c.restore(); }
     for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + .3; g.star(540 + Math.sin(a) * 455, 330 - Math.cos(a) * 270, 28 + Math.sin(t * 2 + i) * 4, '#ffd21f', 6, Math.sin(t + i) * .2); }
     g.at(540, 300, back(t / .5)); for (const [w, y, s] of [['EUROPOOR', -95, 206], ['LAND', 95, 236]]) { g.txt(w, 0, y, s, '#ffd21f', 'Luckiest Guy', .5, 40, INK); g.txt(w, 0, y - 4, s, '#ffd21f', 'Luckiest Guy'); } g.rest(); g.tag(540, 545, 'SIMULATOR', '#d9483b', 80, back((t - .3) / .4), -.03);
-    const y = h - 40; g.rect(0, y - 20, 1080, 80, '#17307f');
+    const y = h - 40; g.rect(-1200, y - 20, 3480, 80, '#17307f');
     [[LEADERS[0], 'open', 'grin', 330, y - 330], [CAST.PRES, 'cheer', 'grin', 750, y - 330]].forEach(([m, gs, mood, x, yy], i) => char(g, m, x, yy + 60 - Math.abs(Math.sin(t * 4 + i)) * 14, { s: .95, f: i ? -1 : 1, t: t + i, g: gs, mood, seed: i, brow: .4 }));
     [[CAST.MARIO, 'shrug', 150], [CAST.LUCIA, 'hip', 410], [CAST.JOAO, 'chin', 670], [CAST.AHMED, 'hip', 930]].forEach(([m, gs, x], i) => char(g, m, x, y, { s: .98, f: i > 1 ? -1 : 1, t: t + i * 2, g: gs, mood: 'flat', seed: i * 1.7, look: [.4, -.9], lid: .1, brow: -.3 }));
     lobster(g, 540, y - 560, .55, t, Math.sin(t * 2) * .08);
