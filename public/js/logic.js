@@ -2,11 +2,11 @@
 const RULES = {
   monthSeconds: 2.2,
   start: { v: 58, c: 50, l: 62, o: 15, i: 2 },
-  lobsterEat: 0.95, lobsterEatYear: 0.022,     // leaders eat every month, and more each year
-  outrageBase: 0.05, outragePer1000: 0.011,  // every regulation makes citizens angrier for good
-  inflationOutrage: 0.55, votesDrift: 0.4, capitalDrift: 0.35, regulationsMonth: 104,
-  electionNeed: 50, eventMonths: [7, 12],
-  per1000: 1,                                 // and each new thousand is felt at once
+  lobsterEat: 0.55, lobsterEatYear: 0.022,     // leaders eat every month, and more each year
+  outrageBase: -0.35, outragePer1000: 0.01,   // every regulation makes citizens angrier for good
+  inflationOutrage: 0.36, votesDrift: 0.28, capitalDrift: 0.35, regulationsMonth: 104,
+  electionNeed: 50, lostElection: 10, eventMonths: [7, 12],
+  per1000: .5,                                // and each new thousand is felt at once
   idleMonths: 8, idleOutrage: 5               // a player who does nothing gets a warning and angrier citizens
 };
 const CITIES = ['Paris', 'Rome', 'Berlin', 'Madrid', 'Lisbon', 'Athens', 'Vienna', 'Amsterdam'];
@@ -114,8 +114,8 @@ class Game {
     this.c += K.capitalDrift; this.clamp();
     if (this.m % 60 === 0) {
       const win = this.v >= K.electionNeed, had = Math.round(this.v);
-      if (win) this.won++; else { this.lost++; this.o += 20; this.hostile = this.m + 60; }
-      const before = Math.round(this.c), v0 = this.v, o0 = win ? 0 : 20; this.c = 20 + Math.floor(this.rnd() * 56); // a new parliament, a new pile of political capital
+      if (win) this.won++; else { this.lost++; this.o += K.lostElection; this.hostile = this.m + 60; }
+      const before = Math.round(this.c), v0 = this.v, o0 = win ? 0 : K.lostElection; this.c = 20 + Math.floor(this.rnd() * 56); // a new parliament, a new pile of political capital
       this.v = this.v * .6 + 20; this.clamp(); out.push({ election: true, win, had, e: { c: Math.round(this.c) - before, v: Math.round(this.v - v0), o: o0 } });
     }
     this.check();

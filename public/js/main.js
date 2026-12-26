@@ -11,7 +11,7 @@ const LAWS = [
   ['NAPS', 'NAPS: 19 MINUTES, LEFT SIDE', 'SNORING PERMIT REQUIRED'], ['FUN', 'FUN: TUESDAYS, 4 TO 5 PM', 'DANCING ONLY WITH A HELMET'], ['REGULATIONS', 'THIS ONE REGULATES ITSELF', 'RULES NOW HAVE RULES']
 ];
 const TABS = [['commission', 'Commission'], ['parliament', 'Parliament'], ['council', 'Council'], ['bank', 'Bank']];
-const RANK = [[0, 'Unpaid intern'], [4, 'Deputy of something'], [8, 'Minister without a desk'], [13, 'Senior commissioner'], [19, 'President for life'], [27, 'Emperor of lobsters']];
+const RANK = [[0, 'Unpaid intern'], [5, 'Deputy of something'], [10, 'Minister without a desk'], [18, 'Senior commissioner'], [28, 'President for life'], [40, 'Emperor of lobsters'], [60, 'Older than the building']];
 let G = null, V = null, mode = 'title', tab = 'commission', paused = false, acc = 0, queue = [], open_ = null, seen = {}, best = 0, ui = {};
 try { best = +localStorage.getItem('europoorland.record') || 12 * localStorage.getItem('europoorland.best') || 0; } catch (e) {} // in months
 const view = () => ({ t: 0, fx: {}, papers: [], notes: [], show: { i: 2, v: 58, c: 50, l: 62, o: 15 }, count: 0, city: 'Rome', chair: 0, label: null, sulk: 0, lawPop: 0, end: 0 });
@@ -94,7 +94,7 @@ function face2(t) { // the head in the pop up
 }
 function burstSmall(g, t, c) { const x = g.c; x.fillStyle = lt(c, .22); x.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI + t * .15; x.moveTo(843, 380); x.lineTo(843 + Math.cos(a) * 1200, 380 + Math.sin(a) * 1200); x.lineTo(843 + Math.cos(a + PI / 14) * 1200, 380 + Math.sin(a + PI / 14) * 1200); } x.fill(); }
 /* ---------- one month */
-const MILE = [[5000, '5,000 regulations!', 'Nobody has read them.\nNot even the man who wrote them.'], [10000, '10,000 regulations!', 'To celebrate, we regulated the party.'], [20000, '20,000 regulations!', 'The shelf collapsed.\nThe shelf was not compliant.'], [30000, '30,000 regulations!', 'The printer has asked for asylum.'], [42000, '42,000 regulations!', 'Breathing is now covered on both sides.']];
+const MILE = [[5000, '5,000 regulations!', 'Nobody has read them.\nNot even the man who wrote them.'], [10000, '10,000 regulations!', 'To celebrate, we regulated the party.'], [20000, '20,000 regulations!', 'The shelf collapsed.\nThe shelf was not compliant.'], [30000, '30,000 regulations!', 'The printer has asked for asylum.'], [42000, '42,000 regulations!', 'Breathing is now covered on both sides.'], [60000, '60,000 regulations!', 'We have run out of numbers.\nA committee is looking for new ones.'], [80000, '80,000 regulations!', 'The archive has applied for its own country.\nIt meets every requirement.']];
 function month() {
   for (const e of G.tick()) {
     if (e.thousand) floatIt({ o: e.thousand });
