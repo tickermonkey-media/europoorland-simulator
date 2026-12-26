@@ -84,7 +84,8 @@ class Game {
   get isUnder() { return this.m < line(this.L); }
   contact() { const K = RULES; return this.L <= 3 ? K.contact[this.L] : K.contactFrom * Math.pow(K.contactFade, this.L - 4); }
   limit() { return RULES.stuck + RULES.stuckTitle * this.L + (this.av.calm ? 12 : 0) + RULES.stuckAgain * this.stuck; }
-  risk() { const K = RULES; return Math.round(Math.max(K.riskMin, Math.min(K.riskMax, K.risk + K.riskStep * this.nr + (50 - this.i) * K.riskImage - this.m * K.riskManage + K.riskStuck * this.stuck + K.riskComplaint * this.complaints + (this.isUnder ? K.riskUnder : 0) + (this.L < 3 ? K.riskIntern : 0) + (this.av.calm ? 5 : 0) - (this.av.street ? 6 : 0)))); }
+  /* the chance in the bar is the chance of the draw. The first round never touches a new intern, so the bar says 0 until then */
+  risk() { const K = RULES; if (!this.nr) return 0; return Math.round(Math.max(K.riskMin, Math.min(K.riskMax, K.risk + K.riskStep * this.nr + (50 - this.i) * K.riskImage - this.m * K.riskManage + K.riskStuck * this.stuck + K.riskComplaint * this.complaints + (this.isUnder ? K.riskUnder : 0) + (this.L < 3 ? K.riskIntern : 0) + (this.av.calm ? 5 : 0) - (this.av.street ? 6 : 0)))); }
   /* why an action cannot be used right now, or '' */
   blocked(a) {
     const A = ACTIONS[a]; if (this.dead || this.list) return 'over';
@@ -129,7 +130,7 @@ class Game {
   }
   /* one month passes; returns what happened */
   tick() {
-    const out = [], K = RULES; if (this.dead || this.list) return out; this.mo++; const D = K.drift;
+    const out = [], K = RULES; if (this.dead || this.list) return out; const bar = this.risk(); this.mo++; const D = K.drift;
     this.cash += pay(this.L); this.w -= D.w; this.i -= D.i; if (this.n < 100) this.n -= D.n + K.driftNet * this.L; this.m -= K.manage + K.manageTitle * this.L; this.apply({ w: 1e-9, i: 1e-9, n: 1e-9, m: 1e-9 });
     const early = this.mo < K.calm; this.low = this.w < K.lowWork && !early ? this.low + 1 : 0; if (this.low >= K.lowMonths) { this.low = 0; this.complaints++; this.apply({ i: -5 }); out.push({ complaint: { i: -5 } }); }
     this.under = this.isUnder && !early ? this.under + 1 : 0; if (this.under === K.underWarn) out.push({ warn: 1 }); if (this.under >= K.underDrop) { const from = this.title; this.promote(-1); this.m = Math.max(this.m, line(this.L) + 10); this.apply({ i: -5 }); out.push({ drop: { from, to: this.title } }); }
@@ -137,7 +138,7 @@ class Game {
     if (early) this.idle = 0; else if (++this.idle >= K.idleMonths) { this.idle = 0; this.idles++; this.apply({ i: -6 }); out.push({ idle: this.idles }); }
     if (this.mo === 60 || this.mo === 120 || this.mo === 240) out.push({ gift: this.mo / 12 }); if (this.mo === this.retire * 12) { out.push({ retire: this.retire }); this.retire += 10; }
     if (this.mo % K.every === 0) {
-      const p = this.risk(); this.nr++; const hit = this.rnd() * 100 < p;
+      const p = bar; this.nr++; const hit = this.rnd() * 100 < p;
       if (this.nr === 1) out.push({ list: 'first', p }); else if (!hit) { out.push({ list: 'safe', p }); this.complaints = 0; } else if (this.av.uncle && !this.saved) { this.saved = true; out.push({ list: 'uncle', p }); } else { this.list = true; out.push({ list: 'hit', p }); }
       this.hush = this.mo; return out;
     }

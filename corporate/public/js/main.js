@@ -199,8 +199,8 @@ function callIT() {
 /* ---------- every 3 years */
 function restructuring(e) {
   const B = boss(), n = 20 + Math.floor(Math.random() * 9) * 10; V.work = null;
-  pop({ tag: 'RESTRUCTURING', title: 'An email from HR', text: 'Subject: exciting changes.\n' + `The chance that it is about you: ${e.p}%.`, draw: PICS.mail, sfx: 'mail', a: [['OPEN IT', () => {
-    if (e.list === 'first') return pop({ title: 'Nobody knew you worked here', text: `${n} people have to go.\nYou were not on the list. You were not on any list.`, ch: STAFF[7].ch, mood: 'smile', bg: '#58b368', sfx: 'win', a: [['GOOD', () => {}, 'gr']] });
+  pop({ tag: 'RESTRUCTURING', title: 'An email from HR', text: 'Subject: exciting changes.\n' + `The chance that it is about you: ${e.p}%.` + (e.list === 'first' ? '\nHR is still looking for your file.' : ''), draw: PICS.mail, sfx: 'mail', a: [['OPEN IT', () => {
+    if (e.list === 'first') return pop({ title: 'Nobody knew you worked here', text: `${n} people have to go.\nYou were not on the list. You were not on any list.\nNow you are: look at your risk.`, ch: STAFF[7].ch, mood: 'smile', bg: '#58b368', sfx: 'win', a: [['GOOD', () => {}, 'gr']] });
     if (e.list === 'safe') return pop({ title: 'You are safe!', text: pick([`${n} people are gone.\nTheir work is now yours. Congratulations.`, `${n} people are gone.\nThe consultants stay.`, 'Steve is gone.\nNobody had met Steve.', `${n} people are gone.\nThe rest of you get a webinar about change.`]), ch: STAFF[7].ch, mood: 'grin', bg: '#58b368', sfx: 'win', a: [['BACK TO WORK', () => {}, 'gr']] });
     if (e.list === 'uncle') return pop({ title: 'Your name was crossed out', text: 'You were on the list.\nThen your uncle had lunch with somebody.\nThis works once.', ch: me(), mood: 'grin', bg: '#ffd21f', sfx: 'win', a: [['THANK YOU, UNCLE', () => {}, 'gr']] });
     onTheList();
@@ -209,7 +209,7 @@ function restructuring(e) {
 function onTheList() {
   const B = boss(), O = G.outs(), some = O.some(o => o[1]), T = {
     demote: ['TAKE A DEMOTION', `Back to intern. HR has ${G.badges} badge${G.badges === 1 ? '' : 's'} left.`, 'bl'], favor: [B.f ? 'SEXUAL FAVOR' : 'GIVE YOUR BOSS A BLOWJOB', 'You lose all image and all network.', 'vi'], bribe: ['BRIBE YOUR BOSS', 'You lose all money and all image.', 'gr'], parachute: ['GOLDEN PARACHUTE', 'You leave. Your money doubles.', 'y'] };
-  pop({ title: some ? 'You are on the list' : 'You are on the list. Nobody can help', text: some ? 'Your boss is very sorry.\nIs there anything you could do?' : 'No image, no friends, no money.', draw: (g, t) => PICS.list(g, t), sfx: 'womp',
+  pop({ title: some ? 'You are on the list' : 'You are on the list. Nobody can help', text: some ? 'Your boss is very sorry.\nIs there anything you could do?' : 'No image, no friends, no luck.', draw: (g, t) => PICS.list(g, t), sfx: 'womp',
     a: [...O.map(([id, ok, why]) => [T[id][0], () => out(id), T[id][2], null, ok ? T[id][1] : why, !ok]), ...(some ? [] : [['TAKE THE BOX', () => out('none'), '']])] });
 }
 function out(id) {
