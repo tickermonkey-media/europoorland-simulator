@@ -5,7 +5,7 @@ const HANDLE = ''; // the small name in the corner of the picture. Empty: no nam
 const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), store = { get(k) { try { return localStorage.getItem('corporateland.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('corporateland.' + k, v); } catch (e) {} } };
 const TABS = [['desk', 'Desk'], ['boss', 'Boss'], ['office', 'Office'], ['canteen', 'Canteen']];
-let G = null, V = null, mode = 'title', tab = 'desk', paused = false, acc = 0, queue = [], open_ = null, seen = {}, best = +store.get('record') || 0, ui = {}, who = store.get('name') || '', av = Math.max(0, AVATARS.findIndex(a => a.id === store.get('avatar')));
+let G = null, V = null, mode = 'title', tab = 'desk', paused = false, acc = 0, queue = [], open_ = null, seen = {}, best = { time: +store.get('time') || 0, cash: store.get('cash') === null ? null : +store.get('cash') }, ui = {}, who = store.get('name') || '', av = Math.max(0, AVATARS.findIndex(a => a.id === store.get('avatar')));
 V_NAME = () => who || 'You';
 const view = () => ({ t: 0, fx: {}, show: { w: 0, i: 0, n: 0, m: 0, risk: 33, cash: 0 }, label: null, end: 0, say: Math.floor(Math.random() * 6), won: false, spin: null, work: null });
 V = view(); G = new Game(AVATARS[av]);
@@ -80,7 +80,7 @@ const NAMES = { w: 'Work', i: 'Image', n: 'Network', m: 'Management' };
 const chips = e => { const d = el('span', { className: 'chips' }), add = (n, x, up) => d.append(el('span', {}, n + ' ', el('i', { className: up ? 'up' : 'dn', textContent: (up ? '▲' : '▼') + x }))); for (const k in NAMES) if (e[k]) add(NAMES[k], Math.abs(e[k]), e[k] > 0); const c = Math.round((e.c || 0) * pay(G.L) + (e.cash || 0)); if (c) add('Money', fmt(Math.abs(c)) + ' €', c > 0); return d; };
 const howLong = m => { const y = Math.floor(m / 12), k = m % 12, p = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); return y ? p(y, 'year') + (k ? ' and ' + p(k, 'month') : '') : p(k, 'month'); }, shortLong = m => m < 12 ? m + 'm' : Math.floor(m / 12) + 'y ' + m % 12 + 'm';
 const span = m => m >= 12 ? Math.ceil(m / 12) + (Math.ceil(m / 12) > 1 ? ' years' : ' year') : m + (m > 1 ? ' months' : ' month');
-const pick = a => a[Math.floor(Math.random() * a.length)], me = () => aged(G.av.id, G.years, tier(G.L)), boss = () => bossOf(G);
+const pick = a => a[Math.floor(Math.random() * a.length)], me = () => you(G), boss = () => bossOf(G);
 const later = (s, f) => { const run = G; setTimeout(() => { if (G === run && mode === 'play') f(); }, s * 1000); };
 
 /* ---------- decisions */
@@ -93,7 +93,7 @@ const COLOR = { task: '#2f8f6b', delegate: '#2f8f6b', review: '#2f4170', agree: 
 function act(a, arg, btn) {
   if (mode !== 'play' || open_ || paused || V.spin) return false; const why = G.blocked(a);
   if (why) { Snd.fx('nope'); btn?.classList.remove('shake'); void btn?.offsetWidth; btn?.classList.add('shake'); label(why === 'cash' ? 'NOT ENOUGH MONEY' : why === 'title' ? `FROM ${TITLES[ACTIONS[a].from - 1].toUpperCase()} UP` : 'TOO SOON. TRY LATER.', '#2b2b33'); return false; }
-  if (a === 'promo') { ladder(); return true; } if (a === 'training') { training(); return true; } if (a === 'it') { callIT(); return true; }
+  if (a === 'promo') { ladder(); return true; } if (a === 'training') { training(); return true; } if (a === 'it') { callIT(); return true; } if (a === 'hr') { talkHR(); return true; }
   if (a === 'gossip') { V.spin = { t: V.t, luck: G.luck(), win: Math.random() < G.luck() }; V.label = null; Snd.fx('psst'); later(.35, () => Snd.fx('spin')); return true; }
   const r = G.act(a, arg); V.fx[a] = V.t; V.say++; V.won = !!r.win; floatIt(r.e);
   if (SAID[a]) { let x = SAID[a][V.say % SAID[a].length]; if (a === 'walk' && LOOKS[G.av.id].lash) x = x.replace(' HE ', ' SHE '); if (a === 'task' && r.again) x = 'SAME TASK AGAIN: HALF THE POINTS'; label(x, COLOR[a]); }
@@ -108,16 +108,16 @@ function gossipDone() {
 }
 /* the ladder: the only place where the titles are shown */
 function ladder() {
-  const full = G.n >= 100, top = G.L >= TITLES.length;
+  const full = G.n >= 100, wild = full && G.isUnder, top = G.L >= TITLES.length;
   const list = () => { const ol = el('ol', { id: 'lad', tabIndex: 0 }, ...TITLES.map((t, i) => el('li', { className: i === G.L - 1 ? 'me' : i === G.L ? 'nx' : '' }, el('i', { textContent: i + 1 }), t + (i === G.L - 1 ? ' (you)' : '')))); requestAnimationFrame(() => { const m = ol.children[G.L - 1]; ol.scrollTop = m.offsetTop - ol.offsetTop - ol.clientHeight * .35; }); return ol; };
-  pop({ list: 1, title: 'The career ladder', text: top ? 'There is nothing above you. Only the Board.' : full ? 'Your network is full. It is time.' : `Your network is at ${Math.floor(G.n)} of 100.\nIt must be full. Nothing else matters.`, body: list,
-    a: top ? [['CLOSE', () => {}, 'gr']] : [[full ? 'ASK FOR THE PROMOTION' : 'ASK ANYWAY', ask, full ? 'gr' : ''], ['Not now', () => {}, 'plain']] });
+  pop({ list: 1, title: 'The career ladder', text: top ? 'There is nothing above you.\nOnly Mr. Business McBusy.' : wild ? 'Your network is full, but your team runs itself.\nFirst get management above the white line.' : full ? 'Your network is full. It is time.' : `Your network is at ${Math.floor(G.n)} of 100.\nIt must be full. Nothing else matters.`, body: list,
+    a: top || wild ? [['CLOSE', () => {}, 'gr']] : [[full ? 'ASK FOR THE PROMOTION' : 'ASK ANYWAY', ask, full ? 'gr' : ''], ['Not now', () => {}, 'plain']] });
 }
 function ask() {
   const r = G.act('promo'); if (!r) return; V.label = null;
   if (!r.win) { V.fx.refused = V.t; floatIt(r.e); Snd.fx('no'); return; }
   V.fx.promo = V.t; floatIt({ n: RULES.keep - 100 }); Snd.fx('win'); label(G.title.toUpperCase() + '!', '#2f8f6b'); const n = G.L;
-  const more = { 4: 'You have a team now: keep management above the white line, or you lose the title.', 9: 'You can delegate now: there is a new icon on your computer.', 14: 'You can reorganize people now: new button in the office.', [TITLES.length]: 'Your boss is the Board. On their list, you can leave with a golden parachute.' }[n] || 'The work is the same.';
+  const more = { 4: 'You have a team now: keep management above the white line, or you lose the title.', 5: 'You can delegate now: there is a new icon on your computer.', 8: 'You can reorganize people now: new button in the office.', [TITLES.length]: 'He is the chair of the board. If you are on his list, you can leave with a golden parachute.' }[n] || 'The work is the same.';
   later(2.3, () => { const B = boss(); pop({ title: 'You got promoted!', text: `New title: ${G.title}.\nNew boss: ${B.n}.\n${more}`, ch: B.ch, mood: 'grin', pose: 'present', bg: '#58b368', a: [['THANK YOU', () => {}, 'gr']] }); });
   refresh();
 }
@@ -140,21 +140,23 @@ function face2(t) { // the picture in the pop up
 /* ---------- one month */
 const face = w => w === 'boss' ? boss().ch : STAFF[w].ch;
 function month() {
-  for (const e of G.tick()) {
+  const news = G.tick(); if (G.perk) floatIt(G.perk);
+  for (const e of news) {
     if (e.complaint) { floatIt(e.complaint); pop({ title: 'Your boss noticed', text: pick(['Your work is too low.\nNobody uses it, but somebody counts it.', 'You have delivered nothing for months.\nIt took them months to find out.']), ch: boss().ch, mood: 'teeth', bg: '#d9483b', sfx: 'womp', body: () => chips(e.complaint) }); }
-    if (e.warn) pop({ title: 'Who is in charge here?', text: 'Your team has started to ask.\nRaise management above the white line, or you lose your title.\nThere is a training on your computer.', ch: STAFF[2].ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp' });
+    if (e.warn) pop({ title: 'Who is in charge here?', text: 'Your team has started to ask.\nNo promotions below the white line, and soon you lose your title. There is a training on your computer.', ch: STAFF[2].ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp' });
     if (e.drop) pop({ title: 'You lost a title', text: `Your team was managing itself, and better.\nYou are ${e.drop.to} again.`, ch: STAFF[7].ch, mood: 'smile', bg: '#d9483b', sfx: 'womp', body: () => chips({ i: -5 }) });
     if (e.stuck) { floatIt({ i: -6 }); const S = [['You should do something', 'You have had the same title for too long.\nPeople think you like it here.'], ['Still the same title?', 'Your mother asked.\nThe company asked too.'], ['You are part of the furniture', 'Facilities put a sticker on you.\nIt has a number.']][Math.min(2, e.stuck - 1)]; pop({ title: S[0], text: S[1], ch: e.stuck === 3 ? STAFF[5].ch : boss().ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp', body: () => chips({ i: -6 }) }); }
     if (e.idle) { floatIt({ i: -6 }); pop({ title: 'Are you still there?', text: 'You have not moved for months.\nThe lights went off. They have a sensor.', ch: STAFF[5].ch, mood: 'flat', bg: '#ffb35a', sfx: 'womp', body: () => chips({ i: -6 }) }); }
     if (e.gift) pop(e.gift === 5 ? { title: '5 years! You get a mug', text: 'It has your name on it.\nAlmost.', draw: PICS.mug, sfx: 'win' } : e.gift === 10 ? { title: '10 years! You get a pen', text: 'It is a very good pen.\nIt does not write.', draw: PICS.pen, sfx: 'win' } : { title: '20 years! There is cake', text: 'It was for somebody else.\nYou may have the corner.', ch: STAFF[7].ch, mood: 'grin', bg: '#ffd21f', sfx: 'win' });
     if (e.retire) pop({ title: 'You can retire!', text: `The retirement age has just moved to year ${e.retire + 10}.\nThe cake has been canceled.`, ch: STAFF[7].ch, mood: 'smile', bg: '#7a4fa0', sfx: 'womp' });
     if ('ask' in e) { const A = ASKS[e.ask], S = STAFF[A.who], y = G.askEff(true), n = G.askEff(false); pop({ tag: 'A SMALL FAVOR', title: 'Can you take on more work?', text: `${A.x}\n${S.n}.`, ch: S.ch, mood: 'grin', pose: 'hold', bg: '#8fd0ea', a: [['Of course!', () => floatIt(G.answer(y)), '', y], ['Sorry, I am full', () => floatIt(G.answer(n)), 'bl', n]] }); }
-    if ('event' in e) { const E = EVENTS[e.event]; pop({ tag: 'SITUATION', title: E.t, text: E.x.replace('Dear player', 'Dear ' + V_NAME()), ch: face(E.who), mood: 'flat', bg: '#ffb35a', a: ['a', 'b'].map((s, i) => [E[s][0], () => floatIt(G.answer(E[s][1])), i ? 'bl' : '', E[s][1]]) }); }
+    if ('event' in e) { const E = EVENTS[e.event]; pop({ tag: 'SITUATION', title: E.t, text: E.x.replace('Dear player', 'Dear ' + V_NAME()), ch: face(E.who), mood: 'flat', bg: '#ffb35a', a: ['a', 'b'].map((s, i) => [E[s][0], () => { floatIt(G.answer(E[s][1])); if (E[s][2] === 'star' && !G.star) badge(); }, i ? 'bl' : '', E[s][1]]) }); }
+    if (e.offer) headhunter(e.offer);
     if (e.password) password();
     if (e.list) restructuring(e);
   }
   if (!G.dead) {
-    if (G.n >= 100 && G.L < TITLES.length) first('full', 'You can ask for a promotion!', 'Your network is full: everybody knows you.\nEvery time it is full, your boss can promote you.\nNothing else matters.', boss().ch, 'grin', 0, { bg: '#ffd21f', sfx: 'win', a: [['GO TO MY BOSS', () => { tab = 'boss'; V.work = null; V.label = null; Snd.music('boss'); panel(); }, 'gr'], ['Later', () => {}, 'plain']] });
+    if (G.canRise) first('full', 'You can ask for a promotion!', 'Your network is full: everybody knows you.\nEvery time it is full, your boss can promote you.\nNothing else matters.', boss().ch, 'grin', 0, { bg: '#ffd21f', sfx: 'win', a: [['GO TO MY BOSS', () => { tab = 'boss'; V.work = null; V.label = null; Snd.music('boss'); panel(); }, 'gr'], ['Later', () => {}, 'plain']] });
     if (G.left === 6 && G.nr === 1) first('soon', 'It smells like a restructuring', 'Six months left. A good image keeps you off the list.\nImage, network or money can still save you.', STAFF[4].ch, 'grin', 0);
     if (G.w > 80 && G.mo > 44) first('work', 'You work too well', 'Now everybody will ask you for more.\nNobody gets promoted for this.', STAFF[3].ch, 'grin', 0);
     if (G.m < line(G.L) && G.L > 3 && G.mo > RULES.calm) first('line', 'Below the white line', 'Your management is too low for your title.\nTake a training at your desk, hold meetings, drink coffee.', STAFF[7].ch, 'smile', 0, { bg: '#ffb35a' });
@@ -196,6 +198,70 @@ function callIT() {
   const f = !calls++, A = [['good', f ? ITCALL.good[0] : pick(ITCALL.good), 'gr'], ['soso', f ? ITCALL.soso[0] : pick(ITCALL.soso), 'bl'], ['bad', f ? ITCALL.bad[0] : pick(ITCALL.bad), 'vi']]; if (!f) A.sort(() => Math.random() - .5);
   pop({ tag: 'CALLING IT', title: 'Have you tried switching it off and on again?', text: 'Kevin from IT. He has not asked what "it" is.', ch: STAFF[2].ch, mood: 'flat', pose: 'phone', bg: '#8fd0ea', sfx: 'mail', a: A.map(([k, x, c]) => [x.toUpperCase(), () => { const r = G.act('it', k); if (!r) return; floatIt(r.e); pop({ title: { good: 'Problem solved', soso: 'Please hold', bad: 'Oh no' }[k], text: pick(ITCALL.after[k]), ch: STAFF[2].ch, mood: { good: 'smile', soso: 'flat', bad: 'teeth' }[k], pose: 'phone', bg: { good: '#58b368', soso: '#ffb35a', bad: '#d9483b' }[k], sfx: { good: 'win', soso: 'pop', bad: 'womp' }[k], body: () => chips(r.e) }); }, c]) });
 }
+/* ---------- the shop: tap the money or your own face */
+const LONG = { w: 'Work', i: 'Image', n: 'Network', m: 'Mgmt' };
+function shop() {
+  if (mode !== 'play' || open_ || paused || V.spin) return; seen.shop = 1; Snd.start(); Snd.fx('tap'); const had = G.items.length;
+  const wallet = () => `You have ${euro(G.cash)}. One of each.\nThey work every ${RULES.itemMonths} months, for life.`;
+  const box = el('div', { id: 'shop' }), draw = () => box.replaceChildren(...ITEMS.map(t => {
+    const own = G.items.includes(t.id), c = el('canvas', { width: 132, height: 132 }), g = new Pen(c.getContext('2d')); g.ell(66, 66, 62, 62, own ? '#bfe8c8' : '#d8e4f8', 0); THINGS[t.id](g, 66 + ({ golf: -6, raccoon: -6 }[t.id] || 0), { lamp: 122, cup: 122, watch: 122, raccoon: 118, golf: 122 }[t.id], { lamp: .66, cup: .62, watch: .66, raccoon: .4, golf: .34 }[t.id], 1);
+    const b = el('button', { className: own ? 'own' : 'gr', disabled: own || G.cash < t.p, textContent: own ? 'YOURS' : fmt(t.p) + ' €' }); b.setAttribute('aria-label', own ? t.n + ', yours' : `Buy ${t.n} for ${t.p} euros`);
+    b.onclick = () => { if (!G.buy(t.id)) return; V.fx['buy' + t.id] = V.t + .2; Snd.fx('cash'); floatIt({ cash: -t.p }); draw(); $('#ptext').textContent = wallet(); refresh(); };
+    return el('div', {}, c, el('span', {}, el('b', { textContent: t.n }), el('i', { textContent: t.x }), el('u', {}, ...Object.entries(t.eff).map(([k, v]) => el('em', { className: v > 0 ? 'up' : 'dn', textContent: `${LONG[k]} ${v > 0 ? '▲' : '▼'}${Math.abs(v)}` })))), b);
+  }));
+  draw(); pop({ list: 1, title: 'Treat yourself', text: wallet(), body: () => box, a: [['BACK TO WORK', () => { if (G.items.length > had) label('EVERYBODY NOTICED', '#7a4fa0'); }, 'gr']] });
+}
+/* ---------- Human Resources */
+const grace = () => STAFF[7].ch;
+function badge() { G.star = true; pop({ title: 'You are an inclusivity champion', text: 'HR gives you a star. Wear it at all times.\nIt does nothing.', draw: PICS.star, sfx: 'win', a: [['I FEEL INCLUDED', () => {}, 'gr']] }); }
+function talkHR() {
+  pop({ tag: 'HR', title: 'How can we help the company?', text: 'Everything you say is confidential.\nGrace is typing.', ch: grace(), mood: 'grin', pose: 'present', bg: '#ffd98a', sfx: 'mail', a: [
+    ['COMPLAIN ABOUT WORK', () => complain(), '', null, G.nags ? 'Again? They kept your last one.' : 'They are here to listen.'],
+    ['BECOME AN INCLUSIVITY CHAMPION', () => { if (G.act('hr', 'champion')) badge(); }, 'vi', null, G.star ? 'You already have the star.' : 'There is a star in it.', G.star],
+    ['TRAIN ME AS A SENIOR MANAGER', () => exam(), 'bl', null, 'There is a test. Few people pass.'],
+    ['TAKE AN INNOVATION COURSE', () => course(), 'or', null, 'It is about animals.'],
+    ['Never mind', () => {}, 'plain']] });
+}
+function complain() {
+  const r = G.act('hr', 'complain'); if (!r) return; floatIt(r.e);
+  pop(r.marked ? { title: 'HR remembers you', text: `This is your complaint number ${G.nags}.\nYour name is now on a short list. In pen.`, ch: grace(), mood: 'flat', bg: '#d9483b', sfx: 'womp', body: () => { const c = chips(r.e); c.append(el('span', {}, 'Layoff risk ', el('i', { className: 'dn', textContent: `${G.risk()}%` }))); return c; }, a: [['I LOVE IT HERE', () => {}, 'gr']] }
+    : { title: 'Thank you for your honesty', text: 'HR told your boss, your team and the canteen.\nPlease never do this again.', ch: grace(), mood: 'grin', bg: '#d9483b', sfx: 'womp', body: () => chips(r.e), a: [['NEVER AGAIN', () => {}, 'gr']] });
+}
+/* put every piece in its hole. The same puzzle for shapes and for animals */
+function puzzle(list, done) {
+  const n = list.length, w = 88 * n + 8, h = 214, all = [...list.keys()], mixd = a => { const o = [...a]; do o.sort(() => Math.random() - .5); while (o.every((x, i) => x === a[i])); return o; };
+  const holes = mixd(all), start = mixd(holes), cv = el('canvas', { id: 'puzzle', width: w * 2, height: h * 2, tabIndex: 0 }), g = new Pen(cv.getContext('2d')), hx = k => 48 + holes.indexOf(k) * 88, sx = k => 48 + start.indexOf(k) * 88, at = all.map(k => [sx(k), 162]), ok = all.map(() => false); let drag = null, over = false;
+  const dark = list.map(d => { const c = document.createElement('canvas'); c.width = c.height = 168; const x = c.getContext('2d'), q = new Pen(x); q.at(84, 84, 2); d(q); q.rest(); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#4a2e1e'; x.fillRect(0, 0, 168, 168); return c; });
+  const top = k => drag && drag[0] === k ? 1 : 0, draw = () => {
+    g.c.setTransform(2, 0, 0, 2, 0, 0); g.c.clearRect(0, 0, w, h); g.rr(3, 3, w - 6, 98, 14, '#d8a86a', 5); all.forEach(k => g.c.drawImage(dark[k], hx(k) - 42, 10, 84, 84));
+    [...all].sort((a, b) => top(a) - top(b)).forEach(k => { g.at(at[k][0], at[k][1], top(k) ? 1.12 : 1); list[k](g); g.rest(); });
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * w / r.width, (e.clientY - r.top) * h / r.height]; };
+  const put = (k, to) => { if (to === k) { ok[k] = true; at[k] = [hx(k), 52]; Snd.fx('stamp'); if (ok.every(Boolean) && !over) { over = true; Snd.fx('win'); setTimeout(done, 550); } } else { if (to >= 0) Snd.fx('nope'); at[k] = [sx(k), 162]; } draw(); };
+  cv.onpointerdown = e => { const p = pos(e), k = at.findIndex((q, i) => !ok[i] && Math.hypot(q[0] - p[0], q[1] - p[1]) < 46); if (k < 0) return; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drag = [k, at[k][0] - p[0], at[k][1] - p[1]]; Snd.fx('tick'); draw(); };
+  cv.onpointermove = e => { if (!drag) return; const p = pos(e); at[drag[0]] = [cl((p[0] + drag[1]) / w) * w, cl((p[1] + drag[2]) / h) * h]; draw(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (!drag) return; const k = drag[0], q = at[k]; drag = null; put(k, q[1] < 118 ? all.findIndex(i => !ok[i] && Math.abs(hx(i) - q[0]) < 44) : -1); };
+  cv.onkeydown = e => { const i = +e.key - 1, k = all.find(j => !ok[j]); if (i >= 0 && i < n && k !== undefined) { e.preventDefault(); e.stopPropagation(); put(k, holes[i]); } }; // keyboard: the number of the hole for the first loose piece
+  cv.solve = () => all.forEach(k => ok[k] || put(k, k)); draw(); return cv;
+}
+const SHAPES = [g => g.ell(0, 0, 30, 30, '#d9483b', 5), g => g.rr(-28, -28, 56, 56, 5, '#3f8fd0', 5), g => g.poly([[0, -32], [33, 27], [-33, 27]], '#58b368', 5), g => g.star(0, 2, 36, '#ffd21f', 5)];
+const ANIMALS = [
+  g => { g.poly([[-20, 2], [-40, -16], [-38, 20]], '#e8792e', 4); g.blob([[-28, 4], [-12, -16], [16, -16], [34, 2], [16, 18], [-12, 18]], '#e8792e', 4); g.ell(20, -3, 3.5, 4, INK, 0); g.ln([[4, -12], [0, 2], [4, 14]], INK, 3, true); },
+  g => { g.ell(-13, -25, 7, 16, '#d8d4dc', 4); g.ell(9, -25, 7, 16, '#d8d4dc', 4); g.ell(-2, 20, 24, 18, '#d8d4dc', 4); g.ell(-2, -4, 20, 18, '#d8d4dc', 4); g.ell(-9, -6, 3, 4, INK, 0); g.ell(6, -6, 3, 4, INK, 0); g.ell(-2, 2, 3.5, 2.5, '#ff9ab8', 0); g.ell(25, 23, 7, 7, '#ffffff', 3.5); },
+  g => { g.rr(-26, 8, 13, 26, 4, '#8fa8c4', 4); g.rr(4, 8, 13, 26, 4, '#8fa8c4', 4); g.ell(-6, 0, 29, 21, '#8fa8c4', 4); g.ln([[26, -6], [37, 8], [33, 28]], INK, 14, true); g.ln([[26, -6], [37, 8], [33, 28]], '#8fa8c4', 7, true); g.ell(20, -13, 17, 16, '#8fa8c4', 4); g.ell(8, -13, 10, 14, '#a8bed6', 4); g.ell(26, -16, 3, 3.5, INK, 0); }
+];
+function exam() {
+  pop({ tag: 'FINAL EXAM', title: 'The senior manager test', text: 'Put every shape in its hole.\nYou have 4 hours. No internet.', ch: grace(), mood: 'flat', bg: '#3f63b8', body: () => puzzle(SHAPES, () => closeWith(() => { const r = G.act('hr', 'senior'); if (!r) return; floatIt(r.e); pop({ title: 'You passed the hardest test', text: 'HR declares you ready. For what, they will tell you.\nEverybody saw you play with blocks.', draw: PICS.cert, sfx: 'win', body: () => chips(r.e), a: [['HANG IT ON THE WALL', () => {}, 'gr']] }); })), a: [['THIS IS TOO HARD', () => {}, 'plain']] });
+}
+function course() {
+  pop({ tag: 'INNOVATION COURSE', title: 'Think outside the box', text: 'Then put every animal back in its shape.', ch: STAFF[4].ch, mood: 'grin', pose: 'present', bg: '#58b368', body: () => puzzle(ANIMALS, () => closeWith(() => { const r = G.act('hr', 'innovation'); if (!r) return; floatIt(r.e); pop({ title: 'You are innovative now', text: 'Three days, 9,000 € per animal.\nNobody noticed you were gone.', ch: me(), mood: 'grin', pose: 'cheer', bg: '#58b368', sfx: 'win', body: () => chips(r.e), a: [['DISRUPT SOMETHING', () => {}, 'gr']] }); })), a: [['I PREFER THE BOX', () => {}, 'plain']] });
+}
+/* ---------- a phone call for new directors and new CEOs */
+function headhunter(n) {
+  pop({ tag: 'PHONE CALL', title: n > 1 ? 'Another headhunter calls' : 'A headhunter calls', text: n > 1 ? 'A CEO job. A real one, without "interim".\nHe needs an answer now, and your bank details.' : 'Director at a bigger company. Double the pay.\nHe needs an answer now, and your bank details.', draw: PICS.phone, sfx: 'mail', a: [
+    ['NO, IT IS A FAMILY HERE', () => { floatIt(G.answer({ i: 3 })); label('LOYAL. FOR NOW.', '#2f8f6b'); }, 'gr'],
+    ['YES!', () => { const e = { cash: -RULES.scam }; floatIt(G.answer(e)); pop({ title: 'It was a scam', text: n > 1 ? 'There was no job. Again.\nHe remembered you from last time.' : 'There was no job. There was no company.\nThere was only your bank account.', ch: me(), mood: 'wavy', bg: '#d9483b', sfx: 'womp', body: () => chips(e), a: [['TELL NOBODY', () => {}, 'gr']] }); }, '']] });
+}
 /* ---------- every 3 years */
 function restructuring(e) {
   const B = boss(), n = 20 + Math.floor(Math.random() * 9) * 10; V.work = null;
@@ -208,7 +274,7 @@ function restructuring(e) {
 }
 function onTheList() {
   const B = boss(), O = G.outs(), some = O.some(o => o[1]), T = {
-    demote: ['TAKE A DEMOTION', `All the way back to intern. ${G.badges} left.`, 'bl'], favor: [B.f ? 'SEXUAL FAVOR' : 'GIVE YOUR BOSS A BLOWJOB', 'You lose all image and all network.', 'vi'], bribe: ['BRIBE YOUR BOSS', 'You lose all money and all image.', 'gr'], parachute: ['GOLDEN PARACHUTE', 'You leave. Your money doubles.', 'y'] };
+    demote: ['TAKE A DEMOTION', `${G.L === TITLES.length ? 'Back to First Among Managers' : 'All the way back to intern'}. ${G.badges} left.`, 'bl'], favor: [B.f ? 'SEXUAL FAVOR' : 'GIVE YOUR BOSS A BLOWJOB', 'You lose all image and all network.', 'vi'], bribe: ['BRIBE YOUR BOSS', 'You lose all money and all image.', 'gr'], parachute: ['GOLDEN PARACHUTE', 'You leave. Your money doubles.', 'y'] };
   pop({ title: some ? 'You are on the list' : 'You are on the list. Nobody can help', text: some ? 'Your boss is very sorry.\nIs there anything you could do?' : 'No image, no friends, no luck.', draw: (g, t) => PICS.list(g, t), sfx: 'womp',
     a: [...O.map(([id, ok, why]) => [T[id][0], () => out(id), T[id][2], null, ok ? T[id][1] : why, !ok]), ...(some ? [] : [['TAKE THE BOX', () => out('none'), '']])] });
 }
@@ -216,17 +282,18 @@ function out(id) {
   const B = boss(), e = G.resolve(id); if (!e) return; floatIt(e);
   if (id === 'favor') pop({ title: 'You still work here', text: `The door closes. The blinds drop.\nEleven minutes later, ${B.n} takes your name off the list.`, draw: PICS.door, sfx: 'door', body: () => chips(e), a: [['WE NEVER TALK ABOUT IT', () => {}, 'gr']] });
   if (id === 'bribe') pop({ title: 'The envelope is gone', text: `So is your name on the list.\n${B.n} has a new boat. It is called Integrity.`, draw: PICS.envelope, sfx: 'cash', body: () => chips(e), a: [['WORTH IT', () => {}, 'gr']] });
-  if (id === 'demote') pop({ title: 'Welcome, new intern!', text: 'HR takes your photo for the badge.\nYou trained the photographer.', ch: STAFF[7].ch, mood: 'grin', pose: 'present', bg: '#ffb35a', sfx: 'womp', a: [['HAPPY TO BE HERE', () => {}, 'gr']] });
+  if (id === 'demote' && G.chair) pop({ title: 'First Among Managers, again', text: 'Your new office is a cupboard.\nYou still report to Mr. Business McBusy, chair of the board.', ch: boss().ch, mood: 'grin', pose: 'present', bg: '#ffb35a', sfx: 'womp', a: [['HAPPY TO BE HERE', () => {}, 'gr']] });
+  else if (id === 'demote') pop({ title: 'Welcome, new intern!', text: 'HR takes your photo for the badge.\nYou trained the photographer.', ch: STAFF[7].ch, mood: 'grin', pose: 'present', bg: '#ffb35a', sfx: 'womp', a: [['HAPPY TO BE HERE', () => {}, 'gr']] });
 }
 /* ---------- the end */
 function finish() {
-  if (mode !== 'play' || open_) return; mode = 'end'; V.end = V.t; V.label = null; V.work = V.spin = null; queue = []; const s = G.score, rec = s > best; if (rec) { best = s; store.set('record', s); }
+  if (mode !== 'play' || open_) return; mode = 'end'; V.end = V.t; V.label = null; V.work = V.spin = null; queue = []; const recT = G.mo > best.time, recC = best.cash === null || G.cash > best.cash; if (recT) store.set('time', best.time = G.mo); if (recC) store.set('cash', best.cash = G.cash);
   $('#hud').hidden = $('#tabs').hidden = true; const gold = G.dead === 'parachute', top = TITLES[G.top - 1]; Snd.fx(gold ? 'whatever' : 'womp'); Snd.music('title');
-  const txt = `I survived ${howLong(G.mo)} at BS Inc. and became ${top}. ${gold ? 'Then I left with a golden parachute.' : 'Then I got a cardboard box.'} Score: ${fmt(s)}`; result = txt + (SITE ? '. ' + SITE : '');
+  const txt = `I survived ${howLong(G.mo)} at BS Inc. and became ${top}. ${gold ? 'Then I left with a golden parachute.' : 'Then I got a cardboard box.'} In the bank: ${euro(G.cash)}`; result = txt + (SITE ? '. ' + SITE : '');
   const share = el('button', { className: 'bl', textContent: 'SHARE' }); share.onclick = () => shareIt(share); const w = G.ways, used = [w.demote && `${w.demote} demotion${w.demote > 1 ? 's' : ''}`, w.favor && `${w.favor} favor${w.favor > 1 ? 's' : ''}`, w.bribe && `${w.bribe} bribe${w.bribe > 1 ? 's' : ''}`].filter(Boolean).join(', ');
   const p = $('#panel'); p.className = 'end'; p.replaceChildren(el('h1', { textContent: gold ? 'YOU FAILED UPWARDS' : 'YOU HAVE BEEN LET GO' }), el('p', { className: 'msg', textContent: gold ? 'The company is worse than before. You are much better.' : pick(['We are a family. You are a cousin now.', 'Thank you for everything. We are checking what it was.', 'Your chair already belongs to Tim.']) }),
-    el('div', { className: 'stats' }, el('div', {}, el('b', { textContent: shortLong(G.mo) }), 'employed'), el('div', {}, el('b', { textContent: short(G.cash) }), 'in the bank'), el('div', {}, el('b', { textContent: fmt(s) }), rec ? 'score: record!' : 'score')),
-    el('p', {}, 'Highest title: ' + top, el('br'), used ? 'Survived with ' + used + '.' : 'Survived with nothing but charm.'), rec ? '' : el('p', { textContent: 'Your record: ' + fmt(best) }), ranking(p => { result = txt + `, ${nth(p.me.place)} of ${fmt(p.total)} player${p.total === 1 ? '' : 's'}` + (SITE ? '. ' + SITE : ''); }), el('div', { className: 'g2 go' }, el('button', { className: 'gr big', textContent: 'APPLY AGAIN', onclick: () => { Snd.fx('tap'); choose(); } }), share));
+    el('div', { className: 'stats two' }, el('div', {}, el('b', { textContent: shortLong(G.mo) }), recT ? 'employed: record!' : 'employed'), el('div', {}, el('b', { textContent: short(G.cash) }), recC ? 'in the bank: record!' : 'in the bank')),
+    el('p', {}, 'Highest title: ' + top, el('br'), used ? 'Survived with ' + used + '.' : 'Survived with nothing but charm.'), ranking(p => { result = txt + `. ${nth(p.me.time)} longest career and ${nth(p.me.money)} richest of ${fmt(p.total)} player${p.total === 1 ? '' : 's'}` + (SITE ? '. ' + SITE : ''); }), el('div', { className: 'g2 go' }, el('button', { className: 'gr big', textContent: 'APPLY AGAIN', onclick: () => { Snd.fx('tap'); choose(); } }), share));
   p.scrollTop = 0; size(); say('Game over. ' + p.querySelector('.msg').textContent);
 }
 /* ---------- ranking of all players. The server is in functions/api/ranking.js. No server, no ranking: the game goes on */
@@ -236,30 +303,30 @@ if (!/^[0-9a-f]{32}$/.test(pid)) { pid = [...crypto.getRandomValues(new Uint8Arr
 const api = async o => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000); try { return await (await fetch('api/ranking', { method: 'POST', body: JSON.stringify({ pid, ...o }), signal: stop.signal })).json(); } catch (e) { return null; } finally { clearTimeout(t); } };
 const enter = () => run = api({ do: 'start' }).then(r => r && r.run || null);
 const nth = n => fmt(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const line = r => el('li', { className: r.me ? 'me' : '' }, el('i', { textContent: r.place }), el('span', {}, r.name + ' ', el('small', { textContent: TITLES[r.top - 1] })), el('b', { textContent: fmt(r.score) }));
+const row_ = by => r => el('li', { className: r.me ? 'me' : '' }, el('i', { textContent: r.place }), el('span', {}, r.name + ' ', el('small', { textContent: TITLES[r.top - 1] })), el('b', { textContent: by === 'time' ? shortLong(r.months) : short(r.cash) }));
+const tabs2 = (now, sub, f) => el('div', { className: 'by' }, ...[['time', 'LONGEST CAREER'], ['money', 'RICHEST']].map(([k, n]) => { const b = el('button', { onclick: () => { Snd.fx('tap'); f(k); } }, n, ...(sub ? [el('small', { textContent: sub(k) })] : [])); b.setAttribute('aria-pressed', k === now); return b; }));
 const close = () => { open_ = null; next(); };
 function ranking(done) {
-  const box = el('div', { id: 'rank', hidden: true }), mine = run, end = { do: 'finish', months: G.mo, cash: G.score - G.mo * 500, top: G.top, avatar: G.av.id, fate: G.dead }; run = null;
-  const show = r => {
-    const top = r.list.slice(0, 3), me = r.list.find(x => x.me) || { ...r.me, me: 1 }; if (!top.some(x => x.me)) top.push(me); done(r);
-    box.replaceChildren(el('h2', {}, nth(r.me.place), el('small', { textContent: ` of ${fmt(r.total)} player${r.total === 1 ? '' : 's'}` })), el('ol', {}, ...top.map(line)),
-      el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r); } })));
-  };
-  if (mine) mine.then(async id => { if (!id) return; box.hidden = false; box.replaceChildren(el('p', { textContent: 'Comparing you with your colleagues...' })); const r = await api({ ...end, run: id }); if (r && r.me) show(r); else box.replaceChildren(el('p', { textContent: 'The ranking is out for lunch. Four hours.' })); });
+  const box = el('div', { id: 'rank', hidden: true }), mine = run, end = { do: 'finish', months: G.mo, cash: G.cash, top: G.top, avatar: G.av.id, fate: G.dead }; run = null;
+  let by = 'time';
+  const show = r => { done(r); const draw = () => { const top = r[by].slice(0, 3); if (!top.some(x => x.me)) top.push({ ...(r[by].find(x => x.me) || { ...r.me, place: r.me[by] }), me: 1 });
+    box.replaceChildren(tabs2(by, k => `${nth(r.me[k])} of ${fmt(r.total)}`, k => { by = k; draw(); }), el('ol', {}, ...top.map(row_(by))), el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r, by); } }))); }; draw(); };
+  if (mine) mine.then(async id => { if (!id) return; box.hidden = false; box.replaceChildren(el('p', { textContent: 'Comparing you with your colleagues...' })); const r = await api({ ...end, run: id }); if (r && r.time) show(r); else box.replaceChildren(el('p', { textContent: 'The ranking is out for lunch. Four hours.' })); });
   return box;
 }
 function askName(r, show) {
   const input = el('input', { maxLength: 18, value: r.me.named ? r.me.name : who === 'New Person' ? '' : who, placeholder: r.me.name, autocomplete: 'nickname', enterKeyHint: 'done', spellcheck: false }), note = el('p', { textContent: 'Every player will see it.' });
   input.setAttribute('aria-label', 'Your name'); let busy = false;
-  const save = async () => { if (busy) return; busy = true; note.textContent = 'Printing your badge...'; const a = await api({ do: 'name', name: input.value }); busy = false; if (a && a.me) { Snd.fx('stamp'); show(a); close(); } else { Snd.fx('nope'); note.textContent = a && a.error === 'short' ? 'Too short. Use 2 letters or more.' : a && a.error === 'rude' ? 'HR has opened a case about that name.' : 'The server is in a meeting. Try again.'; } };
+  const save = async () => { if (busy) return; busy = true; note.textContent = 'Printing your badge...'; const a = await api({ do: 'name', name: input.value }); busy = false; if (a && a.time) { Snd.fx('stamp'); show(a); close(); } else { Snd.fx('nope'); note.textContent = a && a.error === 'short' ? 'Too short. Use 2 letters or more.' : a && a.error === 'rude' ? 'HR has opened a case about that name.' : 'The server is in a meeting. Try again.'; } };
   input.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') save(); };
   pop({ sup: 1, title: 'Your name', ch: STAFF[7].ch, mood: 'grin', bg: '#ffd21f', keep: 1, body: () => el('div', { id: 'badge' }, input, note), a: [['SAVE', save, 'gr'], ['Not now', () => 'close', 'plain']] }); setTimeout(() => input.focus(), 60);
 }
-function everybody(r) {
-  const ol = el('ol', { id: 'all', tabIndex: 0 }), more = el('button', { className: 'bl', textContent: 'SHOW MORE' }); let n = 0;
-  const add = l => { more.remove(); ol.append(...l.map(line)); n += l.length; if (l.length && n < r.total) ol.append(more); };
-  more.onclick = async () => { Snd.fx('tap'); more.textContent = 'LOADING...'; more.disabled = true; const a = await api({ do: 'list', from: n }); more.textContent = 'SHOW MORE'; more.disabled = false; if (a && a.list) add(a.list); };
-  add(r.list); pop({ sup: 1, list: 1, title: 'Best careers at BS Inc.', body: () => ol, a: [['CLOSE', () => {}, 'gr']] });
+function everybody(r, by) {
+  const box = el('div'), draw = k => { const ol = el('ol', { id: 'all', tabIndex: 0 }), more = el('button', { className: 'bl', textContent: 'SHOW MORE' }); let n = 0;
+    const add = l => { more.remove(); ol.append(...l.map(row_(k))); n += l.length; if (l.length && n < r.total) ol.append(more); };
+    more.onclick = async () => { Snd.fx('tap'); more.textContent = 'LOADING...'; more.disabled = true; const a = await api({ do: 'list', by: k, from: n }); more.textContent = 'SHOW MORE'; more.disabled = false; if (a && a.list) add(a.list); };
+    add(r[k]); box.replaceChildren(tabs2(k, null, draw), ol); };
+  draw(by); pop({ sup: 1, list: 1, title: 'Best careers at BS Inc.', body: () => box, a: [['CLOSE', () => {}, 'gr']] });
 }
 /* ---------- share: the phone's own menu, or a copy on a computer */
 let result = '', sharing = false;
@@ -291,9 +358,9 @@ $('#support').onclick = support; $('#px').onclick = () => $('#card .bt button:la
 const row = (draw, b, t) => { const c = el('canvas', { width: 100, height: 100 }), g = new Pen(c.getContext('2d')); draw(g, c.getContext('2d')); return el('li', {}, c, el('div', {}, el('b', { textContent: b }), t)); };
 const ic = k => (g, x) => { x.translate(5, 0); ICON[k](g); }, tc = k => (g, x) => { x.scale(.84, .84); x.translate(0, 8); TABICON[k](g); }, coinIcon = g => { g.ell(50, 50, 34, 34, '#ffd21f', 6); g.txt('€', 50, 50, 46, INK, 'Nunito'); };
 const GUIDE = [
-  { tag: 'NEW HIRES', title: 'Welcome to BS Inc.', text: 'We are happy to have you. Watch your career:', ch: STAFF[7].ch, mood: 'grin', pose: 'present', logo: 1, body: () => el('ul', { className: 'gl' }, row(ic('n'), 'Network', 'Fill it to get promoted. Only this.'), row(ic('i'), 'Image', 'Keeps you off the list.'), row(ic('m'), 'Management', 'Drops faster as you climb.'), row(ic('w'), 'Work', 'Nobody cares, until it is empty.'), row(coinIcon, 'Bank account', 'For bribes, pizza and your score.')) },
+  { tag: 'NEW HIRES', title: 'Welcome to BS Inc.', text: 'We are happy to have you. Watch your career:', ch: STAFF[7].ch, mood: 'grin', pose: 'present', logo: 1, body: () => el('ul', { className: 'gl' }, row(ic('n'), 'Network', 'Fill it to get promoted. Only this.'), row(ic('i'), 'Image', 'Keeps you off the list.'), row(ic('m'), 'Management', 'Drops faster as you climb.'), row(ic('w'), 'Work', 'Nobody cares, until it is empty.'), row(coinIcon, 'Bank account', 'Tap it to go shopping. Also for bribes.')) },
   { tag: 'WELCOME TO BS INC.', title: 'Your four places', ch: BOSSES[1].ch, mood: 'flat', pose: 'present', bg: '#ffb35a', body: () => el('ul', { className: 'gl' }, row(tc('desk'), 'Desk', 'Useless tasks. They take time.'), row(tc('boss'), 'Boss', 'Promotions and reviews.'), row(tc('office'), 'Office', 'Look busy. Hold meetings.'), row(tc('canteen'), 'Canteen', 'Gossip. Careers are made here.')) },
-  { tag: 'WELCOME TO BS INC.', title: 'Survive as long as you can', ch: STAFF[4].ch, mood: 'grin', pose: 'fists', bg: '#d9483b', text: 'Every 3 years there is a restructuring. If you are on the list, you need a way out:', body: () => el('ul', { className: 'gl' }, row(g => { g.rr(18, 26, 64, 54, 8, '#8fd0ea', 6); g.txt('INTERN', 50, 54, 18, INK); g.ln([[50, 6], [50, 26]], INK, 6); }, 'A demotion', 'All the way back to intern. 3 times at most.'), row(g => { g.rr(26, 12, 48, 80, 4, '#8a5a34', 6); g.ell(64, 54, 5, 5, '#ffcf3a', 3); }, 'A favor for your boss', 'Costs all image and network.'), row(g => { note(g, 50, 40, .8, -.2); note(g, 50, 60, .8, .15); }, 'A bribe', 'Costs all money and image.')) }
+  { tag: 'WELCOME TO BS INC.', title: 'Survive as long as you can', ch: STAFF[4].ch, mood: 'grin', pose: 'fists', bg: '#d9483b', text: 'Every 3 years there is a restructuring. If you are on the list, you need a way out:', body: () => el('ul', { className: 'gl' }, row(g => { g.rr(18, 26, 64, 54, 8, '#8fd0ea', 6); g.txt('INTERN', 50, 54, 18, INK); g.ln([[50, 6], [50, 26]], INK, 6); }, 'A demotion', 'Down to intern. 3 times at most.'), row(g => { g.rr(26, 12, 48, 80, 4, '#8a5a34', 6); g.ell(64, 54, 5, 5, '#ffcf3a', 3); }, 'A favor for your boss', 'Costs all image and network. Twice.'), row(g => { note(g, 50, 40, .8, -.2); note(g, 50, 60, .8, .15); }, 'A bribe', 'Costs all money and image. Twice.')) }
 ];
 function guide(done = 'GOT IT') { GUIDE.forEach((s, i) => pop({ ...s, step: i, a: i < 2 ? [[`NEXT (${i + 1} OF 3)`, () => {}, 'gr'], ['Skip', () => { queue = queue.filter(q => q.step === undefined); }, 'plain']] : [[done, () => {}, 'gr']] })); }
 /* ---------- the computer: five useless tasks. step() runs with the clock, so pop ups stop them too */
@@ -349,29 +416,30 @@ function panel() {
     V.work = null; const make = ([id, n]) => { const c = el('canvas', { width: 116, height: 108 }), b = el('button', { className: 'ico' }, c, n); icon(c, FILE[id]); b.onclick = () => openFile(id, b); if (id === 'give') { b.append(el('span', { className: 'cd' }), el('span', { className: 'left' })); ui.b.push([b, 'delegate']); } return b; };
     k = [el('div', { id: 'icons' }, ...FILES.map(make), ui.note = el('p')), el('div', { id: 'bar' }, B('vi', 'training', 'TAKE A MANAGEMENT TRAINING', 'Mgmt ▲'), B('or', 'it', 'Call IT', 'Kevin, again'))];
   }
-  if (tab === 'boss') k = [B('gr big', 'promo', 'ASK FOR A PROMOTION', G.n >= 100 && L < TITLES.length ? 'Your network is full. Ask now!' : 'You need a full network.'), el('div', { className: 'g2' }, B('bl', 'review', 'PERFORMANCE REVIEW', 'Management ▲ or ▼'), B('or', 'laugh', 'LAUGH AT THE JOKE', 'Image ▲')), el('div', { className: 'g2' }, B('bl', 'agree', 'AGREE WITH EVERYTHING', 'Image ▲  Mgmt ▼'), B('vi', 'raise', 'ASK FOR A RAISE', 'Money? Image ▼')), B('wide', 'feedback', 'GIVE FEEDBACK TO YOUR BOSS', 'They always say they want it.'), ui.note = el('p')];
-  if (tab === 'office') k = [el('div', { className: 'g2' }, B('gr', 'printer', 'USE THE PRINTER', 'Image ▲'), B('or', 'walk', 'WALK VERY FAST LOOKING BUSY', 'Image ▲')), B('vi wide', 'allhands', 'CALL AN ALL HANDS MEETING', 'Network ▲  Image ▼'), el('div', { className: 'g2' }, B('bl', 'meeting', 'MEETING ABOUT THE NEXT MEETING', 'Mgmt ▲  Work ▼'), B('bl', 'toilet', 'GO TO THE TOILET', 'Nobody asks you anything')), B(L < ACTIONS.reorg.from ? 'lock' : 'y wide', 'reorg', 'REORGANIZE YOUR TEAM', L < ACTIONS.reorg.from ? `From ${TITLES[ACTIONS.reorg.from - 1]} up` : 'Mgmt ▲  Network ▼'), ui.note = el('p')];
+  if (tab === 'boss') k = [B('gr big', 'promo', 'ASK FOR A PROMOTION', ' '), el('div', { className: 'g2' }, B('bl', 'review', 'PERFORMANCE REVIEW', 'Management ▲ or ▼'), B('or', 'laugh', 'LAUGH AT THE JOKE', 'Image ▲')), el('div', { className: 'g2' }, B('bl', 'agree', 'AGREE WITH EVERYTHING', 'Image ▲  Mgmt ▼'), B('vi', 'raise', 'ASK FOR A RAISE', 'Money? Image ▼')), B('wide', 'feedback', 'GIVE FEEDBACK TO YOUR BOSS', 'They always say they want it.'), ui.note = el('p')];
+  if (tab === 'office') k = [el('div', { className: 'g2' }, B('gr', 'printer', 'USE THE PRINTER', 'Image ▲'), B('or', 'walk', 'WALK VERY FAST LOOKING BUSY', 'Image ▲')), B('vi wide', 'allhands', 'CALL AN ALL HANDS MEETING', 'Network ▲  Image ▼'), el('div', { className: 'g2' }, B('bl', 'meeting', 'MEETING ABOUT THE NEXT MEETING', 'Mgmt ▲  Work ▼'), B('bl', 'toilet', 'GO TO THE TOILET', 'Nobody asks you anything')), el('div', { className: 'g2' }, B(L < ACTIONS.reorg.from ? 'lock' : 'y', 'reorg', 'REORGANIZE YOUR TEAM', L < ACTIONS.reorg.from ? `From ${TITLES[ACTIONS.reorg.from - 1]} up` : 'Mgmt ▲  Network ▼'), B('or', 'hr', 'TALK WITH HR', 'They are here to help')), ui.note = el('p')];
   if (tab === 'canteen') k = [el('div', { className: 'g2' }, B('', 'gossip', 'START A NEW GOSSIP', 'Spin the wheel. Image ▲ ▼'), B('y', 'weekend', 'HOW WAS YOUR WEEKEND?', 'Image ▲')), el('div', { className: 'g2' }, B('vi', 'high', 'GOSSIP ABOUT THE HIGH UPS', 'Network ▲'), B('gr', 'praise', 'PRAISE YOUR MANAGER IN PUBLIC', 'Network ▲')), el('div', { className: 'g2' }, B('bl', 'coffee', '4 HOURS AT THE CAFETERIA', 'Mgmt ▲  Work ▼'), B('or', 'pizza', 'PIZZA FOR EVERYBODY', `Network ▲  ${fmt(3 * pay(L))} €`)), ui.note = el('p')];
   p.replaceChildren(...k); document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); refresh();
 }
 function tip() {
-  if (G.n >= 100 && G.L < TITLES.length) return tab === 'boss' ? 'It works every time your network is full.' : 'Network full: ask your boss for a promotion!';
+  if (G.canRise) return tab === 'boss' ? 'It works every time your network is full.' : 'Network full: ask your boss for a promotion!';
+  if (G.n >= 100 && G.L < TITLES.length) return 'Network full! Now get management above the white line.';
   if (G.isUnder) return tab === 'desk' ? 'Management is below the white line: take a training!' : 'Management is below the white line: training, meetings, coffee.'; if (G.w < 16) return tab === 'desk' ? 'Your work is low. Do two or three tasks.' : 'Your work is low. Go to your desk.';
   if (G.i < 28) return tab === 'office' ? 'Your image is low. Be seen!' : 'Your image is low. Walk fast in the office.'; return tab === 'canteen' ? 'A full network means a promotion.' : tab === 'desk' ? 'Two different tasks are better than one twice.' : tab === 'office' ? 'Being seen is what counts.' : boss().n + ' is your boss. For now.';
 }
 function refresh() {
-  if (mode !== 'play') return; const full = G.n >= 100 && G.L < TITLES.length;
+  if (mode !== 'play') return; const full = G.canRise;
   for (const [b, a] of ui.b || []) { const w = G.blocked(a); b.classList.toggle('no', w === 'cash'); b.classList.toggle('off', w === 'title'); b.classList.toggle('hotty', a === 'promo' && full); }
-  if (ui.note) { ui.note.textContent = V.work ? '' : tip(); ui.note.classList.toggle('now', full && !V.work); } if (tab === 'boss') ui.b[0][0].querySelector('small').textContent = full ? 'Your network is full. Ask now!' : 'You need a full network.'; if (tab === 'canteen') { const z = ui.b.find(x => x[1] === 'pizza'); if (z) z[0].querySelector('small').textContent = `Network ▲  ${fmt(3 * pay(G.L))} €`; }
-  $('#name').textContent = V_NAME(); $('#date').textContent = G.date; $('#title1').textContent = G.title;
+  if (ui.note) { ui.note.textContent = V.work ? '' : tip(); ui.note.classList.toggle('now', full && !V.work); } if (tab === 'boss') { const z = ui.b[0][0].querySelector('small'), x = G.L >= TITLES.length ? '' : full ? 'Your network is full. Ask now!' : G.n >= 100 ? 'First get your management in order.' : 'You need a full network.'; z.textContent = x; z.hidden = !x; } if (tab === 'canteen') { const z = ui.b.find(x => x[1] === 'pizza'); if (z) z[0].querySelector('small').textContent = `Network ▲  ${fmt(3 * pay(G.L))} €`; }
+  { const n = $('#name'), x = V_NAME(); n.textContent = x; n.style.fontSize = ''; const k = n.clientWidth / n.scrollWidth; if (k < 1) n.style.fontSize = Math.max(11, parseFloat(getComputedStyle(n).fontSize) * k - .3) + 'px'; } $('#date').textContent = G.date; $('#title1').textContent = G.title;
   const bad = { desk: G.w < 16 || G.isUnder && !G.blocked('training') ? '!' : '', boss: full ? 'ASK!' : '', office: G.i < 28 ? '!' : '', canteen: G.isUnder ? '!' : '' }; document.querySelectorAll('#tabs button').forEach(b => b.querySelector('u').textContent = b.dataset.t === tab && b.dataset.t !== 'boss' ? '' : bad[b.dataset.t]); document.querySelector('#tabs [data-t=boss]').classList.toggle('ask', full); $('#panel').classList.toggle('ready', full);
 }
 function meters() {
   const s = V.show, set = (id, v, low) => { const m = $('#m' + id), i = m.querySelector('i'); i.style.width = v + '%'; i.style.background = v < low ? '#d9483b' : v < low + 15 ? '#e8a02e' : '#58b368'; m.classList.toggle('low', v < low); return i; };
-  set('w', s.w, 12); set('i', s.i, 22); const n = set('n', s.n, -99); if (G.n >= 100) n.style.background = '#ffd21f'; $('#mn').classList.toggle('full', G.n >= 100 && G.L < TITLES.length); set('m', s.m, line(G.L)); const nd = $('#mm .need'); nd.style.left = line(G.L) + '%'; nd.hidden = G.L < 4;
+  set('w', s.w, 12); set('i', s.i, 22); const n = set('n', s.n, -99); if (G.n >= 100) n.style.background = '#ffd21f'; $('#mn').classList.toggle('full', G.canRise); set('m', s.m, line(G.L)); const nd = $('#mm .need'); nd.style.left = line(G.L) + '%'; nd.hidden = G.L < 4;
   const o = $('#outbar'), r = Math.round(s.risk), oi = o.querySelector('i'); oi.style.width = s.risk + '%'; oi.style.background = r > 65 ? '#d9483b' : r > 48 ? '#e8792e' : r > 34 ? '#e8a02e' : '#58b368'; const tx = `LAYOFF RISK ${r}% IN ${G.left} MO`, ob = o.querySelector('b'); if (ob.textContent !== tx) ob.textContent = tx; o.classList.toggle('soon', G.left <= 6);
-  const bk = $('#bank'), bs = bk.firstChild, bt = short(Math.round(s.cash)); if (bs.textContent !== bt) bs.textContent = bt; bk.classList.toggle('debt', s.cash < 0);
-  for (const [b, a] of ui.b || []) { const w = (G.ready[a] || 0) - G.mo, tot = ACTIONS[a].wait || 1, left = w > 0 ? cl((w - acc / RULES.monthSeconds) / tot) : 0; b.querySelector('.cd').style.width = left * 100 + '%'; const l = b.querySelector('.left'), t = w > 0 && tot > 1 ? span(w) : a === 'delegate' && G.L < 9 ? 'for managers' : ''; if (l.textContent !== t) { l.textContent = t; b.classList.toggle('waits', !!t && a !== 'delegate'); } }
+  const bk = $('#bank'), bs = bk.firstChild, bt = short(Math.round(s.cash)); if (bs.textContent !== bt) bs.textContent = bt; bk.classList.toggle('debt', s.cash < 0); bk.lastElementChild.hidden = !!seen.shop || !ITEMS.some(t => t.p <= G.cash);
+  for (const [b, a] of ui.b || []) { const w = (G.ready[a] || 0) - G.mo, tot = ACTIONS[a].wait || 1, left = w > 0 ? cl((w - acc / RULES.monthSeconds) / tot) : 0; b.querySelector('.cd').style.width = left * 100 + '%'; const l = b.querySelector('.left'), t = w > 0 && tot > 1 ? span(w) : a === 'delegate' && G.L < ACTIONS.delegate.from ? 'for managers' : ''; if (l.textContent !== t) { l.textContent = t; b.classList.toggle('waits', !!t && a !== 'delegate'); } }
 }
 /* ---------- start */
 function choose() { // name and avatar
@@ -386,11 +454,12 @@ function play() {
   if (intro) guide('START WORKING'); else pop({ logo: 1, title: `Welcome to BS Inc., ${V_NAME()}!`, text: `You are our new intern.\nYour boss is ${boss().n}. Your laptop comes in March.`, ch: boss().ch, mood: 'smile', pose: 'present', a: [['START WORKING', () => {}, 'gr']] });
 }
 function home() {
-  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: choose }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best ? el('p', { textContent: `Your record: ${fmt(best)} points` }) : el('p', { textContent: 'For adults. And for colleagues.' }))); size();
+  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: choose }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best.time ? el('p', { textContent: `Your records: ${howLong(best.time)}, ${euro(best.cash || 0)}` }) : el('p', { textContent: 'For adults. And for colleagues.' }))); size();
 }
 $('#tabs').append(...TABS.map(([t, n]) => { const b = el('button', { textContent: '' }); b.dataset.t = t; b.setAttribute('role', 'tab'); b.append(el('canvas', { width: 120, height: 100 }), n, el('u')); b.onclick = () => go(t); return b; }));
 function go(t) { if (mode !== 'play' || open_ || V.spin) return; tab = t; V.label = null; Snd.fx('tap'); Snd.music(t); panel(); }
 const setPause = p => { paused = p; if (p && mode === 'play' && !open_) pop({ title: 'Coffee break', text: 'Everything has stopped.\nProductivity went up.', ch: STAFF[6].ch, mood: 'smile', a: [['BACK TO WORK', () => { paused = false; }, 'gr'], ['HOW TO PLAY', () => { paused = false; guide(); }, 'bl']] }); };
+for (const q of ['#bank', '#face']) { const b = $(q); b.onclick = shop; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shop(); } }; }
 $('#bpause').onclick = () => { Snd.fx('tap'); setPause(true); };
 const sndIcon = () => { $('#bsound .on').style.display = Snd.on ? '' : 'none'; $('#bsound .off').style.display = Snd.on ? 'none' : ''; }; sndIcon(); $('#bsound').onclick = () => { Snd.start(); Snd.toggle(); sndIcon(); };
 document.addEventListener('visibilitychange', () => { Snd.hush(document.hidden); if (document.hidden && mode === 'play' && !open_) setPause(true); });
@@ -414,5 +483,5 @@ function boot(d) { home(); if (d && d.g) { who = d.who; av = Math.max(0, AVATARS
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; if (open_) fit(); if (mode === 'play') panel(); }, () => {});
 requestAnimationFrame(frame);
-if (location.hash === '#dev') window.__game = { pop, support, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
+if (location.hash === '#dev') window.__game = { pop, support, guide, choose, play, get G() { return G; }, get V() { return V; }, get mode() { return mode; }, act, go, month, restructuring, onTheList, out, finish, advance, draw, meters, openFile, shop, talkHR, exam, course, headhunter, badge, get open() { return open_; }, get tab() { return tab; }, set who(x) { who = x; }, set av(x) { av = x; } };
 }

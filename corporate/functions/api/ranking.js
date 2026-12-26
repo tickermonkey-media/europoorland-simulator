@@ -4,15 +4,20 @@ import { RegExpMatcher, englishDataset, englishRecommendedTransformers } from '.
 import { HIDDEN } from '../../lib/hidden.js';
 
 const MONTH = 2700, PAGE = 50, STEP = 5000, bad = new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers });
+/* Two rankings: the longest career and the richest player. Each keeps the player's own best, also from different games */
 const TABLES = [
   'CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, started INTEGER NOT NULL, ended INTEGER, months INTEGER, cash INTEGER, top INTEGER, avatar TEXT, fate TEXT)',
+  // the first version of the ranking, kept so that nobody loses a result
   'CREATE TABLE IF NOT EXISTS players (pid TEXT PRIMARY KEY, name TEXT NOT NULL, named INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL, step INTEGER NOT NULL, months INTEGER NOT NULL, cash INTEGER NOT NULL, top INTEGER NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID',
-  'CREATE INDEX IF NOT EXISTS best ON players (score DESC, at)',
-  // how many players are in each step of 5,000 points: a place is found without reading everybody
-  'CREATE TABLE IF NOT EXISTS tally (step INTEGER PRIMARY KEY, n INTEGER NOT NULL)',
-  'CREATE TRIGGER IF NOT EXISTS t_in AFTER INSERT ON players BEGIN INSERT INTO tally VALUES (NEW.step, 1) ON CONFLICT (step) DO UPDATE SET n = n + 1; END',
-  'CREATE TRIGGER IF NOT EXISTS t_up AFTER UPDATE OF step ON players WHEN OLD.step <> NEW.step BEGIN UPDATE tally SET n = n - 1 WHERE step = OLD.step; INSERT INTO tally VALUES (NEW.step, 1) ON CONFLICT (step) DO UPDATE SET n = n + 1; END',
-  'CREATE TRIGGER IF NOT EXISTS t_del AFTER DELETE ON players BEGIN UPDATE tally SET n = n - 1 WHERE step = OLD.step; END'
+  'CREATE TABLE IF NOT EXISTS people (pid TEXT PRIMARY KEY, name TEXT NOT NULL, named INTEGER NOT NULL DEFAULT 0, months INTEGER NOT NULL, mtop INTEGER NOT NULL, mat INTEGER NOT NULL, cash INTEGER NOT NULL, step INTEGER NOT NULL, ctop INTEGER NOT NULL, cat INTEGER NOT NULL) WITHOUT ROWID',
+  'CREATE INDEX IF NOT EXISTS longest ON people (months DESC, mat)', 'CREATE INDEX IF NOT EXISTS richest ON people (cash DESC, cat)',
+  // how many players are in each month and in each step of 5,000 euros: a place is found without reading everybody
+  'CREATE TABLE IF NOT EXISTS crowd (kind TEXT NOT NULL, step INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (kind, step)) WITHOUT ROWID',
+  "CREATE TRIGGER IF NOT EXISTS p_in AFTER INSERT ON people BEGIN INSERT INTO crowd VALUES ('time', NEW.months, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; INSERT INTO crowd VALUES ('money', NEW.step, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; END",
+  "CREATE TRIGGER IF NOT EXISTS p_time AFTER UPDATE OF months ON people WHEN OLD.months <> NEW.months BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'time' AND step = OLD.months; INSERT INTO crowd VALUES ('time', NEW.months, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; END",
+  "CREATE TRIGGER IF NOT EXISTS p_money AFTER UPDATE OF step ON people WHEN OLD.step <> NEW.step BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'money' AND step = OLD.step; INSERT INTO crowd VALUES ('money', NEW.step, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; END",
+  "CREATE TRIGGER IF NOT EXISTS p_out AFTER DELETE ON people BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'time' AND step = OLD.months; UPDATE crowd SET n = n - 1 WHERE kind = 'money' AND step = OLD.step; END",
+  'INSERT OR IGNORE INTO people SELECT pid, name, named, months, top, at, cash, CAST(floor(cash / 5000.0) AS INTEGER), top, at FROM players'
 ];
 const AV = ['nephew', 'over', 'mba', 'changer', 'homeless', 'girlie'];
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -23,16 +28,14 @@ const rude = n => HIDDEN.includes(n.toLowerCase()) || [n, n.replace(/[^\p{L}\p{N
 const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 
 const stepOf = n => Math.floor(n / STEP);
-async function board(DB, pid, from) {
-  const [rows, all] = await DB.batch([
-    DB.prepare('SELECT pid, name, score, top FROM players ORDER BY score DESC, at LIMIT ? OFFSET ?').bind(PAGE, from),
-    DB.prepare('SELECT step, n FROM tally WHERE n > 0')
-  ]);
-  const total = all.results.reduce((s, t) => s + t.n, 0);
-  const place = async p => 1 + all.results.reduce((s, t) => s + (t.step > stepOf(p) ? t.n : 0), 0) + (await DB.prepare('SELECT COUNT(*) AS n FROM players WHERE score > ? AND score < ?').bind(p, (stepOf(p) + 1) * STEP).first()).n;
-  const list = []; let last = null, at = 0;
-  for (const [i, r] of rows.results.entries()) { if (r.score !== last) { at = i ? from + i + 1 : await place(r.score); last = r.score; } list.push({ place: at, name: HIDDEN.includes(r.name.toLowerCase()) ? alias(r.pid) : r.name, score: r.score, top: r.top, ...(r.pid === pid ? { me: 1 } : {}) }); }
-  return { total, place, list };
+const show = (r, pid) => ({ name: HIDDEN.includes(r.name.toLowerCase()) ? alias(r.pid) : r.name, top: r.top, months: r.months, cash: r.cash, score: r.months * 500 + r.cash, ...(r.pid === pid ? { me: 1 } : {}) });
+async function boards(DB, pid, kinds, from = 0) {
+  const [crowd, ...rows] = await DB.batch([DB.prepare('SELECT kind, step, n FROM crowd WHERE n > 0'), ...kinds.map(k => DB.prepare(k === 'time' ? 'SELECT pid, name, months, cash, mtop AS top FROM people ORDER BY months DESC, mat LIMIT ? OFFSET ?' : 'SELECT pid, name, months, cash, ctop AS top FROM people ORDER BY cash DESC, cat LIMIT ? OFFSET ?').bind(PAGE, from))]);
+  const above = (k, step) => crowd.results.reduce((s, c) => s + (c.kind === k && c.step > step ? c.n : 0), 0), total = crowd.results.reduce((s, c) => s + (c.kind === 'time' ? c.n : 0), 0);
+  const place = async (k, r) => k === 'time' ? 1 + above(k, r.months) : 1 + above(k, stepOf(r.cash)) + (await DB.prepare('SELECT COUNT(*) AS n FROM people WHERE cash > ? AND cash < ?').bind(r.cash, (stepOf(r.cash) + 1) * STEP).first()).n;
+  const out = {};
+  for (const [i, k] of kinds.entries()) { const v = k === 'time' ? 'months' : 'cash', list = out[k] = []; let last = null, at = 0; for (const [j, r] of rows[i].results.entries()) { if (r[v] !== last) { at = j ? from + j + 1 : await place(k, r); last = r[v]; } list.push({ place: at, ...show(r, pid) }); } }
+  return { total, place, ...out };
 }
 // the most money a career of that length and that title could ever collect, with room to spare
 const richest = (months, top) => 40000 + months * 150 * 1.23 ** (top - 1) * 4;
@@ -43,7 +46,7 @@ async function answer(DB, q) {
     await DB.prepare('INSERT INTO runs (id, started) VALUES (?, ?)').bind(id, now).run();
     return json({ run: id });
   }
-  if (q.do === 'list') { const { total, list } = await board(DB, pid, whole(q.from, 1e5) ? q.from : 0); return json({ total, list }); }
+  if (q.do === 'list') { const k = q.by === 'money' ? 'money' : 'time', b = await boards(DB, pid, [k], whole(q.from, 1e5) ? q.from : 0); return json({ total: b.total, list: b[k] }); }
   if (!pid) return json({ error: 'player' }, 400);
   if (q.do === 'finish') {
     const whom = AV.includes(q.avatar) ? q.avatar : null, fate = q.fate === 'parachute' ? 'parachute' : 'fired';
@@ -51,16 +54,18 @@ async function answer(DB, q) {
     // a game counts once, and only if that much time has really passed since it started
     const ok = await DB.prepare('UPDATE runs SET ended = ?1, months = ?2, cash = ?3, top = ?6, avatar = ?7, fate = ?8 WHERE id = ?4 AND ended IS NULL AND ?1 - started >= ?5').bind(now, q.months, q.cash, q.run, q.months * MONTH * .95 - 2000, q.top, whom, fate).run();
     if (!ok.meta.changes) return json({ error: 'time' }, 409);
-    const score = q.months * 500 + q.cash;
-    await DB.prepare('INSERT INTO players (pid, name, score, step, months, cash, top, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (pid) DO UPDATE SET score = excluded.score, step = excluded.step, months = excluded.months, cash = excluded.cash, top = excluded.top, at = excluded.at WHERE excluded.score > score').bind(pid, alias(pid), score, stepOf(score), q.months, q.cash, q.top, now).run();
+    await DB.prepare(`INSERT INTO people (pid, name, months, mtop, mat, cash, step, ctop, cat) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?4, ?5) ON CONFLICT (pid) DO UPDATE SET
+      mtop = CASE WHEN ?3 > months THEN ?4 ELSE mtop END, mat = CASE WHEN ?3 > months THEN ?5 ELSE mat END, months = MAX(months, ?3),
+      ctop = CASE WHEN ?6 > cash THEN ?4 ELSE ctop END, cat = CASE WHEN ?6 > cash THEN ?5 ELSE cat END, step = MAX(step, ?7), cash = MAX(cash, ?6)`).bind(pid, alias(pid), q.months, q.top, now, q.cash, stepOf(q.cash)).run();
   } else if (q.do === 'name') {
     const n = clean(q.name); if (n.length < 2) return json({ error: 'short' }, 400); if (rude(n)) return json({ error: 'rude' }, 400);
-    await DB.prepare('UPDATE players SET name = ?, named = 1 WHERE pid = ?').bind(n, pid).run();
+    await DB.prepare('UPDATE people SET name = ?, named = 1 WHERE pid = ?').bind(n, pid).run();
   } else return json({ error: 'what' }, 400);
-  const me = await DB.prepare('SELECT name, named, score, top FROM players WHERE pid = ?').bind(pid).first();
+  const me = await DB.prepare('SELECT pid, name, named, months, mtop AS top, cash FROM people WHERE pid = ?').bind(pid).first();
   if (!me) return json({ error: 'player' }, 404);
-  const { total, list, place } = await board(DB, pid, 0);
-  return json({ total, list, me: { ...me, place: await place(me.score) } });
+  const b = await boards(DB, pid, ['time', 'money']), time = await b.place('time', me), money = await b.place('money', me);
+  // list and me.place are for pages that were opened before there were two rankings
+  return json({ total: b.total, time: b.time, money: b.money, list: b.time, me: { ...show(me, null), named: me.named, time, money, place: time } });
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: 'closed' }, 503);

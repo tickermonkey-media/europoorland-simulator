@@ -142,6 +142,7 @@ function char(g, ch, x, y, o = {}) {
     const ax = side < 0 ? side * (bw * .5 - 14) : bw * .5 - 18, [k, e] = ikarm(ax, sy + 12, h[0], sy + h[1], al, side), a = Math.atan2(e[1] - k[1], e[0] - k[0]);
     limb(g, [[ax, sy + 12], k, e], aw, sho ? [sl, sk] : [sl]);
     if (ch.cuff && !sho) { g.ln([[e[0] - Math.cos(a) * 6, e[1] - Math.sin(a) * 6], [e[0] + Math.cos(a) * 7, e[1] + Math.sin(a) * 7]], INK, aw + 7); g.ln([[e[0] - Math.cos(a) * 2, e[1] - Math.sin(a) * 2], [e[0] + Math.cos(a) * 6, e[1] + Math.sin(a) * 6]], ch.cuff, aw - 2); }
+    if (ch.watch && side < 0) { const q = d => [e[0] + Math.cos(a) * d, e[1] + Math.sin(a) * d]; g.ln([q(-9), q(-3)], INK, aw + 15); g.ln([q(-8), q(-4)], '#ffcf3a', aw + 5); const m = q(-6); g.ell(m[0], m[1], 15, 15, '#ffcf3a', 5); g.ell(m[0], m[1], 8, 8, '#ffffff', 2); }
     const ex = e[0] + Math.cos(a) * 20, ey = e[1] + Math.sin(a) * 20;
     if (prop) { c.save(); prop(g, ex, ey, a); c.restore(); if (kind === 'open') kind = 'grip'; }
     if (kind === 'open' && h[1] > 105) kind = 'relax'; hand(g, ex, ey, sk, a, kind); return [ex, ey];
@@ -197,6 +198,7 @@ function char(g, ch, x, y, o = {}) {
   c.restore();
   if (hold) hold(g, [nh[0], sy + nh[1]], fp);
   if (farfront) arm(1, fh, kf, pf); arm(-1, nh, kn, pn);
+  if (ch.star) { const X = -bw * .2, Y = sy + 46; g.star(X, Y, 37, '#ffcf3a', 5); for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI; g.ell(X + Math.sin(a) * 36, Y - Math.cos(a) * 36, 6, 6, '#ffcf3a', 3.5); } g.ell(X, Y, 8, 8, '#fff2b0', 3); }
   c.restore(); c.restore(); g.lw = lw0;
 }
 function burst(g, x, y, r, t, c0, c1, n = 18) { g.rect(0, 0, W, H, c0); const c = g.c; c.fillStyle = c1; c.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + t * .12; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a + PI / n) * r, y + Math.sin(a + PI / n) * r); c.closePath(); } c.fill(); }
