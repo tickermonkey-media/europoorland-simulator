@@ -9,7 +9,7 @@ const RULES = {
   keep: 30, stuck: 42, stuckTitle: 2, stuckAgain: 18,
   lowWork: 12, lowMonths: 9, underWarn: 6, underDrop: 14,
   favor: 30, favorStep: 15, bribeMonths: 8, bribeStep: 10, bribeImage: 20, // every new favor and bribe costs more: word gets around
-  badges: 3, idleMonths: 16
+  badges: 1, empty: 25, idleMonths: 16
 };
 const TITLES = ['Intern', 'Senior Intern', 'Junior Assistant to the Assistant Manager', 'Assistant to the Assistant Manager', 'Junior Assistant Manager', 'Assistant Manager', 'Sr. Assistant Manager', 'Jr. Manager', 'Manager', 'First Among Managers', 'Almost Sr. Manager', 'Sr. Manager', 'Very Sr. Manager', 'Associate Director', 'Director Without a Team', 'Director of Something', 'Director', 'Sr. Director', 'Director of Directors', 'Assistant Vice President', 'Vice President (one of 400)', 'Sr. Vice President', 'Executive Sr. Vice President', 'Chief Something Officer', 'Interim CEO'];
 const pay = L => Math.round(150 * Math.pow(1.23, L - 1));            // what is left at the end of the month
@@ -74,7 +74,8 @@ class Game {
   constructor(av, rnd) {
     this.av = av || AVATARS[0]; const s = this.av.s; [this.w, this.i, this.n, this.m, this.cash] = s; this.rnd = rnd || Math.random;
     this.L = 1; this.top = 1; this.mo = 0; this.ready = {}; this.since = 0; this.stuck = 0; this.low = 0; this.complaints = 0; this.under = 0; this.nr = 0; this.list = false; this.saved = false;
-    this.favored = this.bribed = false; this.badges = RULES.badges; this.boss = 0; this.order = [...Array(12).keys()].sort(() => this.rnd() - .5); this.dead = null; this.last = ''; this.safe = 0; this.nextEvent = 23 + Math.floor(this.rnd() * 4); this.nextPass = 56 + Math.floor(this.rnd() * 14); this.nextAsk = RULES.calm + 9; this.hush = 0; this.deck = []; this.asks = []; this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
+    this.favored = this.bribed = false; this.badges = RULES.badges; this.boss = 0; this.order = [...Array(12).keys()].sort(() => this.rnd() - .5); this.dead = null; this.last = ''; this.safe = 0; this.nextEvent = 30; this.nextPass = 23 + Math.floor(this.rnd() * 3); // the password is always the first event
+    this.nextAsk = RULES.calm + 9; this.hush = 0; this.deck = []; this.asks = []; this.idle = 0; this.idles = 0; this.ways = { demote: 0, favor: 0, bribe: 0 }; this.retire = 40;
   }
   get title() { return TITLES[this.L - 1]; }
   get years() { return Math.floor(this.mo / 12); }
@@ -85,7 +86,11 @@ class Game {
   contact() { const K = RULES; return this.L <= 3 ? K.contact[this.L] : K.contactFrom * Math.pow(K.contactFade, this.L - 4); }
   limit() { return RULES.stuck + RULES.stuckTitle * this.L + (this.av.calm ? 12 : 0) + RULES.stuckAgain * this.stuck; }
   /* the chance in the bar is the chance of the draw. The first round never touches a new intern, so the bar says 0 until then */
-  risk() { const K = RULES; if (!this.nr) return 0; return Math.round(Math.max(K.riskMin, Math.min(K.riskMax, K.risk + K.riskStep * this.nr + (50 - this.i) * K.riskImage - this.m * K.riskManage + K.riskStuck * this.stuck + K.riskComplaint * this.complaints + (this.isUnder ? K.riskUnder : 0) + (this.L < 3 ? K.riskIntern : 0) + (this.av.calm ? 5 : 0) - (this.av.street ? 6 : 0)))); }
+  risk() { const K = RULES; if (!this.nr) return 0;
+    const base = K.risk + K.riskStep * this.nr + (50 - this.i) * K.riskImage - this.m * K.riskManage + K.riskStuck * this.stuck + K.riskComplaint * this.complaints + (this.isUnder ? K.riskUnder : 0) + (this.L < 3 ? K.riskIntern : 0) + (this.av.calm ? 5 : 0) - (this.av.street ? 6 : 0);
+    // the emptier the four meters, the closer to the maximum: one empty meter hardly counts, four mean 95%
+    const gap = [this.w, this.i, this.n, this.m].reduce((t, v) => t + Math.max(0, 1 - v / K.empty), 0) / 4;
+    return Math.round(Math.max(K.riskMin, Math.min(K.riskMax, base + Math.max(0, K.riskMax - base) * gap * gap))); }
   /* why an action cannot be used right now, or '' */
   blocked(a) {
     const A = ACTIONS[a]; if (this.dead || this.list) return 'over';
@@ -114,7 +119,7 @@ class Game {
   /* the ways out of the list: [id, possible, why not] */
   outs() {
     const K = RULES, bribe = (K.bribeMonths + K.bribeStep * this.ways.bribe) * pay(this.L), fav = Math.min(90, K.favor + K.favorStep * this.ways.favor), o = [
-      ['demote', this.L > 1 && this.badges > 0, this.L < 2 ? 'You are already an intern.' : 'HR has run out of intern badges.'],
+      ['demote', this.L > 1 && this.badges > 0, this.L < 2 ? 'You are already an intern.' : 'HR only had one intern badge.'],
       ['favor', !this.favored && this.i >= fav && this.n >= fav, this.favored ? 'Once per boss.' : `Needs image ${fav} and network ${fav}.`],
       ['bribe', !this.bribed && this.i >= K.bribeImage && this.cash >= bribe, this.bribed ? 'Once per boss.' : `Needs ${bribe.toLocaleString('en-US')} € and image ${K.bribeImage}.`]];
     if (this.L === TITLES.length) o.push(['parachute', true, '']); return o;
@@ -142,7 +147,8 @@ class Game {
       if (this.nr === 1) out.push({ list: 'first', p }); else if (!hit) { out.push({ list: 'safe', p }); this.complaints = 0; } else if (this.av.uncle && !this.saved) { this.saved = true; out.push({ list: 'uncle', p }); } else { this.list = true; out.push({ list: 'hit', p }); }
       this.hush = this.mo; return out;
     }
-    if (out.length) this.hush = this.mo; if (early && this.mo >= 23 && !out.length && this.safe <= this.mo && this.left > 2 && this.mo >= this.nextEvent) { this.nextEvent = this.mo + 7 + Math.floor(this.rnd() * 3); this.hush = this.mo; if (!this.deck.length) this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); return [{ event: this.deck.pop() }]; } // nothing in the first minute, then one or two situations before the first restructuring
+    if (out.length) this.hush = this.mo; if (early && this.mo >= this.nextPass && !out.length && this.safe <= this.mo && this.left > 2) { this.nextPass = this.mo + 62 + Math.floor(this.rnd() * 30); this.nextEvent = this.mo + 6 + Math.floor(this.rnd() * 3); this.hush = this.mo; return [{ password: 1 }]; }
+    if (early && this.nextPass > 36 && !out.length && this.safe <= this.mo && this.left > 2 && this.mo >= this.nextEvent) { this.nextEvent = this.mo + 7 + Math.floor(this.rnd() * 3); this.hush = this.mo; if (!this.deck.length) this.deck = EVENTS.map((_, k) => k).sort(() => this.rnd() - .5); return [{ event: this.deck.pop() }]; } // nothing in the first minute, then one or two situations before the first restructuring
     if (out.length || early || this.safe > this.mo || this.left < 3 || this.mo - this.hush < 3) return out;
     const ramp = Math.max(0, 4 - 3 * (this.mo - K.calm) / 12); // a little calmer in year 3, full speed soon after year 4
     if (this.mo >= this.nextPass) { this.nextPass = this.mo + 62 + Math.floor(this.rnd() * 30); this.hush = this.mo; return [{ password: 1 }]; } // the password expires every 5 to 8 years
