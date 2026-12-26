@@ -9,7 +9,7 @@ const RULES = {
   keep: 30, stuck: 42, stuckTitle: 2, stuckAgain: 18,
   lowWork: 12, lowMonths: 9, underWarn: 6, underDrop: 14,
   favor: 30, favorStep: 15, bribeMonths: 8, bribeStep: 10, bribeImage: 20, // every new favor and bribe costs more: word gets around
-  badges: 1, empty: 25, idleMonths: 16
+  badges: 3, empty: 25, idleMonths: 16
 };
 const TITLES = ['Intern', 'Senior Intern', 'Junior Assistant to the Assistant Manager', 'Assistant to the Assistant Manager', 'Junior Assistant Manager', 'Assistant Manager', 'Sr. Assistant Manager', 'Jr. Manager', 'Manager', 'First Among Managers', 'Almost Sr. Manager', 'Sr. Manager', 'Very Sr. Manager', 'Associate Director', 'Director Without a Team', 'Director of Something', 'Director', 'Sr. Director', 'Director of Directors', 'Assistant Vice President', 'Vice President (one of 400)', 'Sr. Vice President', 'Executive Sr. Vice President', 'Chief Something Officer', 'Interim CEO'];
 const pay = L => Math.round(150 * Math.pow(1.23, L - 1));            // what is left at the end of the month
@@ -119,7 +119,7 @@ class Game {
   /* the ways out of the list: [id, possible, why not] */
   outs() {
     const K = RULES, bribe = (K.bribeMonths + K.bribeStep * this.ways.bribe) * pay(this.L), fav = Math.min(90, K.favor + K.favorStep * this.ways.favor), o = [
-      ['demote', this.L > 1 && this.badges > 0, this.L < 2 ? 'You are already an intern.' : 'HR only had one intern badge.'],
+      ['demote', this.L > 1 && this.badges > 0, this.L < 2 ? 'You are already an intern.' : 'HR has run out of intern badges.'],
       ['favor', !this.favored && this.i >= fav && this.n >= fav, this.favored ? 'Once per boss.' : `Needs image ${fav} and network ${fav}.`],
       ['bribe', !this.bribed && this.i >= K.bribeImage && this.cash >= bribe, this.bribed ? 'Once per boss.' : `Needs ${bribe.toLocaleString('en-US')} € and image ${K.bribeImage}.`]];
     if (this.L === TITLES.length) o.push(['parachute', true, '']); return o;
