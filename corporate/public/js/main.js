@@ -307,11 +307,19 @@ const nth = n => fmt(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'n
 const row_ = by => r => el('li', { className: r.me ? 'me' : '' }, el('i', { textContent: r.place }), el('span', {}, r.name + ' ', el('small', { textContent: TITLES[r.top - 1] })), el('b', { textContent: by === 'time' ? shortLong(r.months) : short(r.cash) }));
 const tabs2 = (now, sub, f) => el('div', { className: 'by' }, ...[['time', 'LONGEST CAREER'], ['money', 'RICHEST']].map(([k, n]) => { const b = el('button', { onclick: () => { Snd.fx('tap'); f(k); } }, n, ...(sub ? [el('small', { textContent: sub(k) })] : [])); b.setAttribute('aria-pressed', k === now); return b; }));
 const close = () => { open_ = null; next(); };
+const many = (n, w) => fmt(n) + ' ' + w + (n === 1 ? '' : 's');
+const played = r => r.games ? el('p', { className: 'played', textContent: `${many(r.games, 'game')} played by ${many(r.total, 'player')}` }) : '';
+const tally2 = r => el('div', { id: 'played' }, ...[[r.games || 0, r.games === 1 ? 'game played' : 'games played'], [r.total, r.total === 1 ? 'player' : 'players']].map(([n, w]) => el('div', {}, el('b', { textContent: fmt(n) }), w)));
+/* the button on the first screen */
+async function look(b) {
+  Snd.start(); Snd.fx('tap'); if (b.disabled) return; b.disabled = true; const r = await api({ do: 'list', by: 'both' }); b.disabled = false; if (mode !== 'title' || open_) return;
+  if (r && r.time) everybody(r, 'time'); else pop({ title: 'The ranking is in a meeting', text: 'Try again in a moment.', ch: STAFF[7].ch, mood: 'smile' });
+}
 function ranking(done) {
   const box = el('div', { id: 'rank', hidden: true }), mine = run, end = { do: 'finish', months: G.mo, cash: G.cash, top: G.top, avatar: G.av.id, fate: G.dead }; run = null;
   let by = 'time';
   const show = r => { done(r); const draw = () => { const top = r[by].slice(0, 3); if (!top.some(x => x.me)) top.push({ ...(r[by].find(x => x.me) || { ...r.me, place: r.me[by] }), me: 1 });
-    box.replaceChildren(tabs2(by, k => `${nth(r.me[k])} of ${fmt(r.total)}`, k => { by = k; draw(); }), el('ol', {}, ...top.map(row_(by))), el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r, by); } }))); }; draw(); };
+    box.replaceChildren(tabs2(by, k => `${nth(r.me[k])} of ${fmt(r.total)}`, k => { by = k; draw(); }), el('ol', {}, ...top.map(row_(by))), played(r), el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r, by); } }))); }; draw(); };
   if (mine) mine.then(async id => { if (!id) return; box.hidden = false; box.replaceChildren(el('p', { textContent: 'Comparing you with your colleagues...' })); const r = await api({ ...end, run: id }); if (r && r.time) show(r); else box.replaceChildren(el('p', { textContent: 'The ranking is out for lunch. Four hours.' })); });
   return box;
 }
@@ -327,7 +335,7 @@ function everybody(r, by) {
     const add = l => { more.remove(); ol.append(...l.map(row_(k))); n += l.length; if (l.length && n < r.total) ol.append(more); };
     more.onclick = async () => { Snd.fx('tap'); more.textContent = 'LOADING...'; more.disabled = true; const a = await api({ do: 'list', by: k, from: n }); more.textContent = 'SHOW MORE'; more.disabled = false; if (a && a.list) add(a.list); };
     add(r[k]); box.replaceChildren(tabs2(k, null, draw), ol); };
-  draw(by); pop({ sup: 1, list: 1, title: 'Best careers at BS Inc.', body: () => box, a: [['CLOSE', () => {}, 'gr']] });
+  draw(by); pop({ sup: 1, list: 1, title: 'Best careers at BS Inc.', body: () => el('div', {}, tally2(r), box), a: [['CLOSE', () => {}, 'gr']] });
 }
 /* ---------- share: the phone's own menu, or a copy on a computer */
 let result = '', sharing = false;
@@ -480,7 +488,7 @@ function play() {
   if (intro) guide('START WORKING'); else pop({ logo: 1, title: `Welcome to BS Inc., ${V_NAME()}!`, text: `You are our new intern.\nYour boss is ${boss().n}. Your laptop comes in March.`, ch: boss().ch, mood: 'smile', pose: 'present', a: [['START WORKING', () => {}, 'gr']] });
 }
 function home() {
-  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: choose }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best.time ? el('p', { textContent: `Your records: ${howLong(best.time)}, ${euro(best.cash || 0)}` }) : el('p', { textContent: 'For adults. And for colleagues.' }))); size();
+  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: choose }), el('div', { className: 'two' }, el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), el('button', { className: 'how y', textContent: 'RANKING', onclick: e => look(e.currentTarget) })), best.time ? el('p', { textContent: `Your records: ${howLong(best.time)}, ${euro(best.cash || 0)}` }) : el('p', { textContent: 'For adults. And for colleagues.' }))); size();
 }
 $('#tabs').append(...TABS.map(([t, n]) => { const b = el('button', { textContent: '' }); b.dataset.t = t; b.setAttribute('role', 'tab'); b.append(el('canvas', { width: 120, height: 100 }), n, el('u')); b.onclick = () => go(t); return b; }));
 function go(t) { if (mode !== 'play' || open_ || V.spin) return; tab = t; V.label = null; Snd.fx('tap'); Snd.music(t); panel(); }

@@ -23,7 +23,7 @@ let sharp = 2, late = .033; // on a slow phone the picture gets a little softer,
 const wide = () => innerWidth / innerHeight >= 1.25;
 function size() {
   const solo = mode !== 'play'; app.classList.toggle('solo', solo); app.classList.toggle('fin', mode === 'end'); let w = stage.clientWidth;
-  if (!wide()) { const max = innerHeight * (mode === 'title' ? (innerHeight < 680 ? .67 : .72) : solo ? (innerHeight < 600 ? .24 : innerHeight < 720 ? .29 : .34) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
+  if (!wide()) { const room = $('#home') ? $('#app').clientHeight - $('#banner').offsetHeight - $('#home').scrollHeight - 30 : 1e4, max = mode === 'title' ? Math.max(230, Math.min(room, innerHeight * .72)) : innerHeight * (solo ? (innerHeight < 600 ? .24 : innerHeight < 720 ? .29 : .34) : innerHeight < 700 ? .26 : innerHeight < 760 ? .285 : .36); stage.style.height = Math.round(mode === 'title' ? max : Math.min(max, solo ? w : w * 9 / 16)) + 'px'; } else stage.style.height = '';
   const h = stage.clientHeight, d = Math.min(devicePixelRatio || 1, sharp), cw = Math.max(2, Math.round(w * d)), ch = Math.max(2, Math.round(h * d)); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; ctx.lineJoin = ctx.lineCap = 'round'; }
   V.tall = 0; let k, ox;
   if (mode === 'title' && w / h < 1.7) { k = cw / 1080; ox = 0; V.tall = ch / k; if (V.tall < 1430) { k = ch / 1430; ox = (cw - 1080 * k) / 2; V.tall = 1430; } }
@@ -134,11 +134,19 @@ const enter = () => run = api({ do: 'start' }).then(r => r && r.run || null);
 const nth = n => fmt(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const line = r => el('li', { className: r.me ? 'me' : '' }, el('i', { textContent: r.place }), el('span', { textContent: r.name }), el('b', { textContent: shortLong(r.months) }));
 const close = () => { open_ = null; next(); };
+const many = (n, w) => fmt(n) + ' ' + w + (n === 1 ? '' : 's');
+const played = r => r.games ? el('p', { className: 'played', textContent: `${many(r.games, 'game')} played by ${many(r.total, 'player')}` }) : '';
+const tally2 = r => el('div', { id: 'played' }, ...[[r.games || 0, r.games === 1 ? 'game played' : 'games played'], [r.total, r.total === 1 ? 'player' : 'players']].map(([n, w]) => el('div', {}, el('b', { textContent: fmt(n) }), w)));
+/* the button on the first screen */
+async function look(b) {
+  Snd.start(); Snd.fx('tap'); if (b.disabled) return; b.disabled = true; const r = await api({ do: 'list' }); b.disabled = false; if (mode !== 'title' || open_) return;
+  if (r && r.list) everybody(r); else pop({ title: 'The ranking is out for lunch', text: 'Try again in a moment.', ch: CAST.PRES, mood: 'smile' });
+}
 function ranking(done) {
   const box = el('div', { id: 'rank', hidden: true }), mine = run, end = { do: 'finish', months: G.m, regs: Math.round(G.R) }; run = null;
   const show = r => {
     const top = r.list.slice(0, 3), me = r.list.find(x => x.me) || { ...r.me, me: 1 }; if (!top.some(x => x.me)) top.push(me); done(r);
-    box.replaceChildren(el('h2', {}, nth(r.me.place), el('small', { textContent: ` of ${fmt(r.total)} player${r.total === 1 ? '' : 's'}` })), el('ol', {}, ...top.map(line)),
+    box.replaceChildren(el('h2', {}, nth(r.me.place), el('small', { textContent: ` of ${fmt(r.total)} player${r.total === 1 ? '' : 's'}` })), el('ol', {}, ...top.map(line)), played(r),
       el('div', { className: 'g2' }, el('button', { className: 'y', textContent: r.me.named ? 'CHANGE NAME' : 'PUT YOUR NAME', onclick: () => { Snd.fx('tap'); askName(r, show); } }), el('button', { className: 'bl', textContent: 'ALL PLAYERS', onclick: () => { Snd.fx('tap'); everybody(r); } })));
   };
   if (mine) mine.then(async id => { if (!id) return; box.hidden = false; box.replaceChildren(el('p', { textContent: 'Counting the other players...' })); const r = await api({ ...end, run: id }); if (r && r.me) show(r); else box.replaceChildren(el('p', { textContent: 'The ranking is out for lunch.' })); });
@@ -155,7 +163,7 @@ function everybody(r) {
   const ol = el('ol', { id: 'all', tabIndex: 0 }), more = el('button', { className: 'bl', textContent: 'SHOW MORE' }); let n = 0;
   const add = l => { more.remove(); ol.append(...l.map(line)); n += l.length; if (l.length && n < r.total) ol.append(more); };
   more.onclick = async () => { Snd.fx('tap'); more.textContent = 'LOADING...'; more.disabled = true; const a = await api({ do: 'list', from: n }); more.textContent = 'SHOW MORE'; more.disabled = false; if (a && a.list) add(a.list); };
-  add(r.list); pop({ sup: 1, list: 1, title: 'Longest in power', body: () => ol, a: [['CLOSE', () => {}, 'gr']] });
+  add(r.list); pop({ sup: 1, list: 1, title: 'Longest in power', body: () => el('div', {}, tally2(r), ol), a: [['CLOSE', () => {}, 'gr']] });
 }
 /* ---------- share: the phone's own menu, or a copy on a computer */
 let result = '', sharing = false;
@@ -244,7 +252,7 @@ function play() {
   if (intro) guide('LET ME GOVERN');
 }
 function home() {
-  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: play }), el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), best ? el('p', { textContent: `Your record: ${howLong(best)} in power` }) : '', away('https://x.com/GenevaInvestor', 'by', '@genevainvestor', 'GenevaInvestor on X'))); size();
+  mode = 'title'; const p = $('#panel'); p.className = ''; p.replaceChildren(el('div', { id: 'home', style: 'display:grid' }, el('button', { className: 'play gr', textContent: 'PLAY', onclick: play }), el('div', { className: 'two' }, el('button', { className: 'how bl', textContent: 'HOW TO PLAY', onclick: () => { Snd.start(); guide(); seen.intro = 1; } }), el('button', { className: 'how y', textContent: 'RANKING', onclick: e => look(e.currentTarget) })), best ? el('p', { textContent: `Your record: ${howLong(best)} in power` }) : '', away('https://x.com/GenevaInvestor', 'by', '@genevainvestor', 'GenevaInvestor on X'))); size();
 }
 $('#tabs').append(...TABS.map(([t, n]) => { const b = el('button', { textContent: '' }); b.dataset.t = t; b.setAttribute('role', 'tab'); b.append(el('canvas', { width: 120, height: 100 }), n, el('u')); b.onclick = () => go(t); return b; }));
 function go(t) { if (mode !== 'play' || open_) return; tab = t; if (t === 'parliament') V.lawPop = G.desk.length ? V.t : 0; V.label = null; Snd.fx('tap'); Snd.music(t); panel(); }
@@ -265,6 +273,7 @@ function frame(now) {
 }
 /* keep a running game when a new version of the page arrives */
 const hot = window.claude?.hot; try { hot?.snapshot(() => mode === 'play' ? { g: { ...G, rnd: 0 }, tab, seen, chair: V.chair, city: V.city } : {}); } catch (e) {}
+document.fonts?.ready.then(() => { if (mode === 'title') size(); });
 function boot(d) { home(); if (d && d.g) { seen = d.seen || {}; seen.intro = 1; play(); const s = d.seen; Object.assign(G, d.g, { rnd: Math.random }); seen = s || seen; V.chair = d.chair; V.city = d.city; V.count = G.R; tab = d.tab; panel(); } }
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 icons(); Promise.all(['64px "Lilita One"', '64px "Luckiest Guy"', '900 64px Nunito'].map(f => document.fonts.load(f))).then(() => { icons(); for (const k in LAYER) LAYER[k] = null; names(); if (open_) fit(); }, () => {});

@@ -17,7 +17,11 @@ const TABLES = [
   "CREATE TRIGGER IF NOT EXISTS p_time AFTER UPDATE OF months ON people WHEN OLD.months <> NEW.months BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'time' AND step = OLD.months; INSERT INTO crowd VALUES ('time', NEW.months, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; END",
   "CREATE TRIGGER IF NOT EXISTS p_money AFTER UPDATE OF step ON people WHEN OLD.step <> NEW.step BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'money' AND step = OLD.step; INSERT INTO crowd VALUES ('money', NEW.step, 1) ON CONFLICT (kind, step) DO UPDATE SET n = n + 1; END",
   "CREATE TRIGGER IF NOT EXISTS p_out AFTER DELETE ON people BEGIN UPDATE crowd SET n = n - 1 WHERE kind = 'time' AND step = OLD.months; UPDATE crowd SET n = n - 1 WHERE kind = 'money' AND step = OLD.step; END",
-  'INSERT OR IGNORE INTO people SELECT pid, name, named, months, top, at, cash, CAST(floor(cash / 5000.0) AS INTEGER), top, at FROM players'
+  'INSERT OR IGNORE INTO people SELECT pid, name, named, months, top, at, cash, CAST(floor(cash / 5000.0) AS INTEGER), top, at FROM players',
+  // how many games were finished: counted as they end, so that nobody has to read them all
+  'CREATE TABLE IF NOT EXISTS counts (k TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID',
+  "INSERT OR IGNORE INTO counts SELECT 'games', COUNT(ended) FROM runs",
+  "CREATE TRIGGER IF NOT EXISTS g_end AFTER UPDATE OF ended ON runs WHEN OLD.ended IS NULL AND NEW.ended IS NOT NULL BEGIN UPDATE counts SET n = n + 1 WHERE k = 'games'; END"
 ];
 const AV = ['nephew', 'over', 'mba', 'changer', 'homeless', 'girlie'];
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -30,12 +34,12 @@ const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const stepOf = n => Math.floor(n / STEP);
 const show = (r, pid) => ({ name: HIDDEN.includes(r.name.toLowerCase()) ? alias(r.pid) : r.name, top: r.top, months: r.months, cash: r.cash, score: r.months * 500 + r.cash, ...(r.pid === pid ? { me: 1 } : {}) });
 async function boards(DB, pid, kinds, from = 0) {
-  const [crowd, ...rows] = await DB.batch([DB.prepare('SELECT kind, step, n FROM crowd WHERE n > 0'), ...kinds.map(k => DB.prepare(k === 'time' ? 'SELECT pid, name, months, cash, mtop AS top FROM people ORDER BY months DESC, mat LIMIT ? OFFSET ?' : 'SELECT pid, name, months, cash, ctop AS top FROM people ORDER BY cash DESC, cat LIMIT ? OFFSET ?').bind(PAGE, from))]);
+  const [crowd, games, ...rows] = await DB.batch([DB.prepare('SELECT kind, step, n FROM crowd WHERE n > 0'), DB.prepare("SELECT n FROM counts WHERE k = 'games'"), ...kinds.map(k => DB.prepare(k === 'time' ? 'SELECT pid, name, months, cash, mtop AS top FROM people ORDER BY months DESC, mat LIMIT ? OFFSET ?' : 'SELECT pid, name, months, cash, ctop AS top FROM people ORDER BY cash DESC, cat LIMIT ? OFFSET ?').bind(PAGE, from))]);
   const above = (k, step) => crowd.results.reduce((s, c) => s + (c.kind === k && c.step > step ? c.n : 0), 0), total = crowd.results.reduce((s, c) => s + (c.kind === 'time' ? c.n : 0), 0);
   const place = async (k, r) => k === 'time' ? 1 + above(k, r.months) : 1 + above(k, stepOf(r.cash)) + (await DB.prepare('SELECT COUNT(*) AS n FROM people WHERE cash > ? AND cash < ?').bind(r.cash, (stepOf(r.cash) + 1) * STEP).first()).n;
   const out = {};
   for (const [i, k] of kinds.entries()) { const v = k === 'time' ? 'months' : 'cash', list = out[k] = []; let last = null, at = 0; for (const [j, r] of rows[i].results.entries()) { if (r[v] !== last) { at = j ? from + j + 1 : await place(k, r); last = r[v]; } list.push({ place: at, ...show(r, pid) }); } }
-  return { total, place, ...out };
+  return { total, games: games.results[0]?.n || 0, place, ...out };
 }
 // the most money a career of that length and that title could ever collect, with room to spare
 const richest = (months, top) => 40000 + months * 150 * 1.23 ** (top - 1) * 4;
@@ -46,7 +50,8 @@ async function answer(DB, q) {
     await DB.prepare('INSERT INTO runs (id, started) VALUES (?, ?)').bind(id, now).run();
     return json({ run: id });
   }
-  if (q.do === 'list') { const k = q.by === 'money' ? 'money' : 'time', b = await boards(DB, pid, [k], whole(q.from, 1e5) ? q.from : 0); return json({ total: b.total, list: b[k] }); }
+  if (q.do === 'list' && q.by === 'both') { const { place, ...b } = await boards(DB, pid, ['time', 'money']); return json(b); }
+  if (q.do === 'list') { const k = q.by === 'money' ? 'money' : 'time', b = await boards(DB, pid, [k], whole(q.from, 1e5) ? q.from : 0); return json({ total: b.total, games: b.games, list: b[k] }); }
   if (!pid) return json({ error: 'player' }, 400);
   if (q.do === 'finish') {
     const whom = AV.includes(q.avatar) ? q.avatar : null, fate = q.fate === 'parachute' ? 'parachute' : 'fired';
@@ -65,13 +70,13 @@ async function answer(DB, q) {
   if (!me) return json({ error: 'player' }, 404);
   const b = await boards(DB, pid, ['time', 'money']), time = await b.place('time', me), money = await b.place('money', me);
   // list and me.place are for pages that were opened before there were two rankings
-  return json({ total: b.total, time: b.time, money: b.money, list: b.time, me: { ...show(me, null), named: me.named, time, money, place: time } });
+  return json({ total: b.total, games: b.games, time: b.time, money: b.money, list: b.time, me: { ...show(me, null), named: me.named, time, money, place: time } });
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: 'closed' }, 503);
   let q; try { const t = await request.text(); if (t.length > 600) throw 0; q = JSON.parse(t); if (!q || typeof q !== 'object') throw 0; } catch (e) { return json({ error: 'what' }, 400); }
   try { return await answer(env.DB, q); } catch (e) {
     if (!/no such table/.test(e)) { console.error(e); return json({ error: 'closed' }, 503); }
-    try { for (const t of TABLES) await env.DB.prepare(t).run(); return await answer(env.DB, q); } catch (e) { console.error(e); return json({ error: 'closed' }, 503); }
+    try { await env.DB.batch(TABLES.map(t => env.DB.prepare(t))); return await answer(env.DB, q); } catch (e) { console.error(e); return json({ error: 'closed' }, 503); }
   }
 }
