@@ -1,6 +1,6 @@
 /* The page: tabs, buttons, meters, desk tasks, pop ups. The rules are in logic.js, the drawings in rig.js, cast.js and scenes.js. */
 {
-const SITE = 'https://corporate-simulator.pages.dev'; // address of the game, added to the shared text once it has its own page
+const SITE = 'https://t-monkey.com/corporate-simulator'; // address of the game, added to the shared text once it has its own page
 const HANDLE = ''; // the small name in the corner of the picture. Empty: no name, as the user asked for now
 const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), store = { get(k) { try { return localStorage.getItem('corporateland.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('corporateland.' + k, v); } catch (e) {} } };

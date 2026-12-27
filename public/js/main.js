@@ -1,6 +1,6 @@
 /* The page: tabs, buttons, meters, pop ups. The rules are in logic.js, the drawings in rig.js and scenes.js. */
 {
-const SITE = 'https://europoorland.pages.dev'; // address of the game, added to the shared text
+const SITE = 'https://t-monkey.com/europoor-simulator'; // address of the game, added to the shared text
 const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const LAWS = [
