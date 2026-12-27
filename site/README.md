@@ -1,6 +1,6 @@
 # t-monkey.com
 
-The website of Ticker Monkey Media, with the games under it.
+The website of T-Monkey Media, with the games under it.
 
 * `public/`: the website.
 * `build.sh`: copies the games next to it, as `/europoor-simulator/` and `/corporate-simulator/`.
