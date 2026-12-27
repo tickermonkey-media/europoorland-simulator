@@ -308,8 +308,8 @@ const row_ = by => r => el('li', { className: r.me ? 'me' : '' }, el('i', { text
 const tabs2 = (now, sub, f) => el('div', { className: 'by' }, ...[['time', 'LONGEST CAREER'], ['money', 'RICHEST']].map(([k, n]) => { const b = el('button', { onclick: () => { Snd.fx('tap'); f(k); } }, n, ...(sub ? [el('small', { textContent: sub(k) })] : [])); b.setAttribute('aria-pressed', k === now); return b; }));
 const close = () => { open_ = null; next(); };
 const many = (n, w) => fmt(n) + ' ' + w + (n === 1 ? '' : 's');
-const played = r => r.games ? el('p', { className: 'played', textContent: `${many(r.games, 'game')} played by ${many(r.total, 'player')}` }) : '';
-const tally2 = r => el('div', { id: 'played' }, ...[[r.games || 0, r.games === 1 ? 'game played' : 'games played'], [r.total, r.total === 1 ? 'player' : 'players']].map(([n, w]) => el('div', {}, el('b', { textContent: fmt(n) }), w)));
+const played = r => r.games ? el('p', { className: 'played', textContent: `${many(r.games, 'completed game')} by ${many(r.total, 'player')}` }) : '';
+const tally2 = r => el('div', { id: 'played' }, ...[[r.games || 0, r.games === 1 ? 'completed game' : 'completed games'], [r.total, r.total === 1 ? 'player' : 'players']].map(([n, w]) => el('div', {}, el('b', { textContent: fmt(n) }), w)));
 /* the button on the first screen */
 async function look(b) {
   Snd.start(); Snd.fx('tap'); if (b.disabled) return; b.disabled = true; const r = await api({ do: 'list', by: 'both' }); b.disabled = false; if (mode !== 'title' || open_) return;
