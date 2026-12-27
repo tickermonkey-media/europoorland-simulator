@@ -2,13 +2,15 @@
 const RULES = {
   monthSeconds: 2.2,
   start: { v: 58, c: 50, l: 62, o: 15, i: 2 },
-  lobsterEat: 0.55, lobsterEatYear: 0.022,     // leaders eat every month, and more each year
-  outrageBase: -0.35, outragePer1000: 0.01,   // every regulation makes citizens angrier for good
+  lobsterEat: 0.5, lobsterEatYear: [0.022, 8, 0.008],     // leaders eat every month, and more each year: a lot more for 8 years, then only a little
+  outrageBase: -0.5, outragePer1000: [0.01, 10, 0.004],   // every regulation makes citizens angrier for good. After 10,000 they get used to it
   inflationOutrage: 0.36, votesDrift: 0.28, capitalDrift: 0.35, regulationsMonth: 104,
-  electionNeed: 50, lostElection: 10, eventMonths: [7, 12],
+  electionNeed: 50, lostElection: 8, eventMonths: [7, 12],
   per1000: .5,                                // and each new thousand is felt at once
   idleMonths: 8, idleOutrage: 5               // a player who does nothing gets a warning and angrier citizens
 };
+/* grows fast up to a point, then slowly */
+const grow = ([fast, until, slow], x) => fast * Math.min(x, until) + slow * Math.max(0, x - until);
 const CITIES = ['Paris', 'Rome', 'Berlin', 'Madrid', 'Lisbon', 'Athens', 'Vienna', 'Amsterdam'];
 /* v votes, c political capital, l lobsters, o outrage, i inflation (arrives slowly), R regulations */
 const ACTIONS = {
@@ -108,8 +110,8 @@ class Game {
     if (Math.floor(this.R / 1000) > Math.floor((this.felt || 0) / 1000)) { const n = Math.floor(this.R / 1000) - Math.floor((this.felt || 0) / 1000); this.o += n * K.per1000; out.push({ thousand: n * K.per1000 }); } this.felt = this.R;
     if (++this.idle >= K.idleMonths) { this.idle = 0; this.idles++; const n = K.idleOutrage + 3 * (this.idles - 1); this.o += n; out.push({ idle: n }); }
     const gap = Math.max(0, Math.abs(this.i - 2) - 1);
-    this.o += K.outrageBase + K.outragePer1000 * this.R / 1000 + K.inflationOutrage * gap + (this.l > 80 ? .5 : 0) + (this.c < 10 ? .5 : 0) + (this.v < 30 ? .5 : 0);
-    this.l -= K.lobsterEat + K.lobsterEatYear * y;
+    this.o += K.outrageBase + grow(K.outragePer1000, this.R / 1000) + K.inflationOutrage * gap + (this.l > 80 ? .5 : 0) + (this.c < 10 ? .5 : 0) + (this.v < 30 ? .5 : 0);
+    this.l -= K.lobsterEat + grow(K.lobsterEatYear, y);
     this.v -= K.votesDrift + .02 * Math.max(0, this.o - 40);
     this.c += K.capitalDrift; this.clamp();
     if (this.m % 60 === 0) {
