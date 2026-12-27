@@ -1,5 +1,5 @@
-/* The Europoor Agenda on Amazon. Paste the address between the quotes and both buttons go live. Empty: they say "coming soon" */
-const AGENDA = { link: '' };
+/* The Europoor Agenda on Amazon. These addresses open the store of the visitor's country: site/functions/europoor-agenda.js. Paste the address between the quotes and both buttons go live. Empty: they say "coming soon" */
+const AGENDA = { link: 'https://t-monkey.com/europoor-agenda', hard: 'https://t-monkey.com/europoor-agenda?hardcover' };
 /* Ko-fi page. Paste the address between the quotes and the coffee buttons appear. Empty: no Ko-fi */
 const KOFI = { link: 'https://ko-fi.com/tipthemonkey' };
 /* the sister game */
