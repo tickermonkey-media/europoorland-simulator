@@ -83,20 +83,21 @@ function hand(g, x, y, sk, ang = 0, kind = 'open', s = 1.12) {
   g.rest();
 }
 function limb(g, pts, w, cols) { g.ln(pts, INK, w + 9); if (cols.length === 1) g.ln(pts, cols[0], w); else { g.ln(pts.slice(1), cols[1], w - 6); g.ln([pts[0], pts[1]], cols[0], w); } }
-function mouth(g, m, a, sm, beard) {
+function mouth(g, m, a, sm, beard, gold) {
+  const TE = gold ? '#ffc928' : '#ffffff';
   const LI = beard ? '#ffd2b8' : INK, c = g.c;
   if (a < .12) {
     if (m === 'o') g.ell(0, 4, 11, 13, '#5a1220', 4);
-    else if (m === 'grin') { c.beginPath(); c.moveTo(-34, -8); c.bezierCurveTo(-20, 26, 24, 26, 38, -10); c.bezierCurveTo(20, 2, -14, 2, -34, -8); c.closePath(); g.paint('#ffffff', 4); }
+    else if (m === 'grin') { c.beginPath(); c.moveTo(-34, -8); c.bezierCurveTo(-20, 26, 24, 26, 38, -10); c.bezierCurveTo(20, 2, -14, 2, -34, -8); c.closePath(); g.paint(TE, 4); if (gold) { for (const x of [-14, 2, 18]) g.ln([[x, -3], [x, 9]], '#a87410', 2.5); g.star(26, -2, 9, '#ffffff', 2); } }
     else if (m === 'flat') g.ln([[-24, 2], [26, 2]], LI, 5);
     else if (m === 'wavy') g.ln([[-28, 2], [-14, -4], [0, 4], [14, -4], [28, 3]], LI, 5, true);
-    else if (m === 'teeth') { g.rr(-32, -10, 64, 24, 9, '#ffffff', 4); g.ln([[-30, 2], [30, 2]], INK, 2); for (const x of [-16, 0, 16]) g.ln([[x, -8], [x, 12]], INK, 2); }
+    else if (m === 'teeth') { g.rr(-32, -10, 64, 24, 9, TE, 4); g.ln([[-30, 2], [30, 2]], INK, 2); for (const x of [-16, 0, 16]) g.ln([[x, -8], [x, 12]], INK, 2); }
     else g.ln([[-26, -6 * sm], [0, 8 * sm], [28, -8 * sm]], LI, 5, true);
     return;
   }
   let w = lerp(15, 35, .5), h = lerp(31, 21, .5); h *= .3 + .8 * a; w *= .92 + .12 * a; const y = -6, p = new Path2D();
   p.moveTo(-w, y); p.bezierCurveTo(-w * .5, y - 7, w * .5, y - 7, w, y); p.bezierCurveTo(w * 1.05, y + h * 1.25, -w * 1.05, y + h * 1.25, -w, y); p.closePath();
-  c.fillStyle = '#5a1220'; c.fill(p); c.save(); c.clip(p); g.ell(2, y + h * 1.05, w * .62, h * .42, '#e0606a', 0); g.rect(-w, y - 8, 2 * w, 8 + h * .12, '#ffffff'); c.restore(); g.fillPath(p, null, 4);
+  c.fillStyle = '#5a1220'; c.fill(p); c.save(); c.clip(p); g.ell(2, y + h * 1.05, w * .62, h * .42, '#e0606a', 0); g.rect(-w, y - 8, 2 * w, 8 + h * .12, TE); c.restore(); g.fillPath(p, null, 4);
 }
 function hairBack(g, ch, w, h) {
   const k = ch.hair, c = ch.hc;
@@ -163,7 +164,11 @@ function char(g, ch, x, y, o = {}) {
   else if (top === 'sweater') { g.ell(22, sy - 10, 40, 16, lt(tc, .15), 4); for (let i = 0; i < 3; i++) g.ln([[-100, -th * .58 + i * 22], [100, -th * .58 + i * 22]], ch.st ?? lt(tc, .4), 7); }
   if (ch.sash) { g.ln([[-60, sy - 6], [70, -10]], INK, 38); g.ln([[-60, sy - 6], [70, -10]], ch.sash, 28); }
   c.restore(); g.fillPath(bp, null, 5);
-  if (over) over(g, sy);
+  if (over && !ch.chain) over(g, sy);
+  if (ch.chain) { // the necklace takes the place of the badge
+    const p = [[-24, sy - 14], [-16, sy + 34], [24, sy + 62], [62, sy + 34], [66, sy - 14]]; g.ln(p, INK, 19, true); g.ln(p, '#ffc928', 11, true); c.save(); c.setLineDash([3, 11]); g.ln(p, '#a87410', 11, true); c.restore();
+    g.rr(-20, sy + 54, 88, 56, 12, '#ffc928', 5); g.txt('BS', 24, sy + 84, 46, '#7a4f08'); g.star(62, sy + 56, 13 + Math.sin(t * 4) * 4, '#ffffff', 3);
+  }
   const hy = sy - hh * .44 - 6 + talk * -5 + br * .4;
   g.ln([[12, sy - 6], [12, sy - 34]], INK, (ch.nw ?? 44) + 8); g.ln([[12, sy - 8], [12, sy - 38]], dk(sk, .12), ch.nw ?? 44);
   c.save(); c.translate(12, hy + hh * .3); c.rotate(headRot + Math.sin(t * 3.1 + seed) * .035 * talk); c.translate(0, -hh * .3);
@@ -176,7 +181,7 @@ function char(g, ch, x, y, o = {}) {
   if (ch.beard === 'full') g.blob([[-.6, -.04], [-.41, 0], [-.33, .2], [-.14, .2], [.06, .14], [.24, .14], [.38, .2], [.5, .14], [.62, .1], [.6, .7], [-.6, .7]].map(q => [q[0] * hw, q[1] * hh]), ch.bc, 0);
   else if (ch.beard === 'stubble') g.blob([[-.6, .06], [-.3, .14], [.05, .13], [.4, .14], [.6, .05], [.6, .7], [-.6, .7]].map(q => [q[0] * hw, q[1] * hh]), mix(sk, ch.bc, .3), 0);
   c.restore(); g.fillPath(hp, null, 5);
-  g.at(fx + 8, fy + hh * .27); mouth(g, mood, talk, mood === 'sad' ? -1 : mood === 'smile' ? 1 : .4, ch.beard === 'full'); g.rest();
+  g.at(fx + 8, fy + hh * .27); mouth(g, ch.teeth && mood === 'smile' ? 'grin' : mood, talk, mood === 'sad' ? -1 : mood === 'smile' ? 1 : .4, ch.beard === 'full', ch.teeth); g.rest();
   const er = ch.er ?? 25, bq = (t + seed * 1.37) % 3.3, bl = bq > .2 ? 0 : (bq < .035 || bq > .165 ? .6 : 1), L = Math.max(lid, bl);
   [fx - 26, fx + 30].forEach((ex, i) => {
     const rx = er * (i ? .92 : 1), ry = er * 1.18, ey = fy - 12; g.ell(ex, ey, rx, ry, '#ffffff', 4);

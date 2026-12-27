@@ -158,6 +158,7 @@ function month() {
   }
   if (!G.dead) {
     if (G.canRise) first('full', 'You can ask for a promotion!', 'Your network is full: everybody knows you.\nEvery time it is full, your boss can promote you.\nNothing else matters.', boss().ch, 'grin', 0, { bg: '#ffd21f', sfx: 'win', a: [['GO TO MY BOSS', () => { tab = 'boss'; V.work = null; V.label = null; Snd.music('boss'); panel(); }, 'gr'], ['Later', () => {}, 'plain']] });
+    rich();
     if (G.left === 6 && G.nr === 1) first('soon', 'It smells like a restructuring', 'Six months left. A good image keeps you off the list.\nImage, network or money can still save you.', STAFF[4].ch, 'grin', 0);
     if (G.w > 80 && G.mo > 44) first('work', 'You work too well', 'Now everybody will ask you for more.\nNobody gets promoted for this.', STAFF[3].ch, 'grin', 0);
     if (G.m < line(G.L) && G.L > 3 && G.mo > RULES.calm) first('line', 'Below the white line', 'Your management is too low for your title.\nTake a training at your desk, hold meetings, drink coffee.', STAFF[7].ch, 'smile', 0, { bg: '#ffb35a' });
@@ -201,14 +202,22 @@ function callIT() {
 }
 /* ---------- the shop: tap the money or your own face */
 const LONG = { w: 'Work', i: 'Image', n: 'Network', m: 'Mgmt' };
+/* each thing in its small picture: size, height of its feet, shift */
+const SHOT = { lamp: [.66, 122], cup: [.62, 122], watch: [.66, 122], raccoon: [.4, 118, -6], golf: [.34, 122, -6], diary: [.78, 123], pen: [.78, 124], card: [.74, 104], teeth: [.76, 122], chain: [.66, 123] };
+const reach = () => ITEMS.filter(t => !G.items.includes(t.id) && t.p <= G.cash), saw = () => { G.saw = Math.max(0, ...reach().map(t => t.p)); }; // the BUY! tag comes back when something new is in reach
+function rich() { // the first time there is money for something
+  if (G.told || G.mo < 4 || !reach().length) return; G.told = 1;
+  pop({ tag: 'YOU HAVE MONEY', title: 'You can buy something!', text: `You have ${euro(G.cash)}.\nIt will not make you happy, but people will see it.\nTap your money any time to open the shop.`, sfx: 'cash', a: [['GO SHOPPING', () => shop(), 'gr'], ['Later', () => {}, 'plain']],
+    draw: (g, t) => { g.rect(0, 0, 708, 280, '#58b368'); g.at(0, 0, .5); burstSmallAt(g, t, '#6fc47e'); [['cup', 190, 1.35], ['lamp', 430, 1.5], ['watch', 690, 1.6], ['diary', 940, 1.6], ['chain', 1215, 1.5]].forEach(([id, x, k], i) => THINGS[id](g, x, 500 - Math.abs(Math.sin(t * 3 + i * .9)) * 26, k, t)); g.rest(); } });
+}
 function shop() {
-  if (mode !== 'play' || open_ || paused || V.spin) return; seen.shop = 1; Snd.start(); Snd.fx('tap'); const had = G.items.length;
+  if (mode !== 'play' || open_ || paused || V.spin) return; if (reach().length) G.told = 1; saw(); Snd.start(); Snd.fx('tap'); const had = G.items.length;
   const wallet = () => `You have ${euro(G.cash)}. One of each.\nThey work every ${RULES.itemMonths} months, for life.`;
-  const box = el('div', { id: 'shop' }), draw = () => box.replaceChildren(...ITEMS.map(t => {
-    const own = G.items.includes(t.id), c = el('canvas', { width: 132, height: 132 }), g = new Pen(c.getContext('2d')); g.ell(66, 66, 62, 62, own ? '#bfe8c8' : '#d8e4f8', 0); THINGS[t.id](g, 66 + ({ golf: -6, raccoon: -6 }[t.id] || 0), { lamp: 122, cup: 122, watch: 122, raccoon: 118, golf: 122 }[t.id], { lamp: .66, cup: .62, watch: .66, raccoon: .4, golf: .34 }[t.id], 1);
+  const box = el('div', { id: 'shop', tabIndex: 0 }), mine = t => G.items.includes(t.id), draw = () => box.replaceChildren(...[...ITEMS].sort((a, b) => mine(a) - mine(b)).map(t => {
+    const own = mine(t), c = el('canvas', { width: 132, height: 132 }), g = new Pen(c.getContext('2d')), [k, y, x = 0] = SHOT[t.id]; g.ell(66, 66, 62, 62, '#d8e4f8', 0); THINGS[t.id](g, 66 + x, y, k, 1);
     const b = el('button', { className: own ? 'own' : 'gr', disabled: own || G.cash < t.p, textContent: own ? 'YOURS' : fmt(t.p) + ' €' }); b.setAttribute('aria-label', own ? t.n + ', yours' : `Buy ${t.n} for ${t.p} euros`);
-    b.onclick = () => { if (!G.buy(t.id)) return; V.fx['buy' + t.id] = V.t + .2; Snd.fx('cash'); floatIt({ cash: -t.p }); draw(); $('#ptext').textContent = wallet(); refresh(); };
-    return el('div', {}, c, el('span', {}, el('b', { textContent: t.n }), el('i', { textContent: t.x }), el('u', {}, ...Object.entries(t.eff).map(([k, v]) => el('em', { className: v > 0 ? 'up' : 'dn', textContent: `${LONG[k]} ${v > 0 ? '▲' : '▼'}${Math.abs(v)}` })))), b);
+    b.onclick = () => { if (!G.buy(t.id)) return; V.fx['buy' + t.id] = V.t + .2; Snd.fx('cash'); floatIt({ cash: -t.p }); saw(); const y = box.scrollTop; draw(); box.scrollTop = y; $('#ptext').textContent = wallet(); refresh(); };
+    return el('div', { className: own ? 'own' : '' }, c, el('span', {}, el('b', { textContent: t.n }), el('i', { textContent: t.x }), el('u', {}, ...Object.entries(t.eff).map(([k, v]) => el('em', { className: v > 0 ? 'up' : 'dn', textContent: `${LONG[k]} ${v > 0 ? '▲' : '▼'}${Math.abs(v)}` })))), b);
   }));
   draw(); pop({ list: 1, title: 'Treat yourself', text: wallet(), body: () => box, a: [['BACK TO WORK', () => { if (G.items.length > had) label('EVERYBODY NOTICED', '#7a4fa0'); }, 'gr']] });
 }
@@ -472,7 +481,7 @@ function meters() {
   const s = V.show, set = (id, v, low) => { const m = $('#m' + id), i = m.querySelector('i'); i.style.width = v + '%'; i.style.background = v < low ? '#d9483b' : v < low + 15 ? '#e8a02e' : '#58b368'; m.classList.toggle('low', v < low); return i; };
   set('w', s.w, 12); set('i', s.i, 22); const n = set('n', s.n, -99); if (G.n >= 100) n.style.background = '#ffd21f'; $('#mn').classList.toggle('full', G.canRise); set('m', s.m, line(G.L)); const nd = $('#mm .need'); nd.style.left = line(G.L) + '%'; nd.hidden = G.L < 4;
   const o = $('#outbar'), r = Math.round(s.risk), oi = o.querySelector('i'); oi.style.width = s.risk + '%'; oi.style.background = r > 65 ? '#d9483b' : r > 48 ? '#e8792e' : r > 34 ? '#e8a02e' : '#58b368'; const tx = `LAYOFF RISK ${r}% IN ${G.left} MO`, ob = o.querySelector('b'); if (ob.textContent !== tx) ob.textContent = tx; o.classList.toggle('soon', G.left <= 6);
-  const bk = $('#bank'), bs = bk.firstChild, bt = short(Math.round(s.cash)); if (bs.textContent !== bt) bs.textContent = bt; bk.classList.toggle('debt', s.cash < 0); bk.lastElementChild.hidden = !!seen.shop || !ITEMS.some(t => t.p <= G.cash);
+  const bk = $('#bank'), bs = bk.firstChild, bt = short(Math.round(s.cash)); if (bs.textContent !== bt) bs.textContent = bt; bk.classList.toggle('debt', s.cash < 0); bk.lastElementChild.hidden = !reach().some(t => t.p > (G.saw || 0));
   for (const [b, a] of ui.b || []) { const w = (G.ready[a] || 0) - G.mo, tot = ACTIONS[a].wait || 1, left = w > 0 ? cl((w - acc / RULES.monthSeconds) / tot) : 0; b.querySelector('.cd').style.width = left * 100 + '%'; const l = b.querySelector('.left'), t = w > 0 && tot > 1 ? span(w) : a === 'delegate' && G.L < ACTIONS.delegate.from ? 'for managers' : ''; if (l.textContent !== t) { l.textContent = t; b.classList.toggle('waits', !!t && a !== 'delegate'); } }
 }
 /* ---------- start */

@@ -13,7 +13,7 @@ const RULES = {
   itemMonths: 4, scam: 5000
 };
 const TITLES = ['Intern', 'Senior Intern', 'Junior Assistant to the Assistant Manager', 'Assistant to the Assistant Manager', 'Junior Assistant Manager', 'Assistant Manager', 'Sr. Assistant Manager', 'Jr. Manager', 'Manager', 'First Among Managers', 'Almost Sr. Manager', 'Sr. Manager', 'Very Sr. Manager', 'Associate Director', 'Director Without a Team', 'Director of Something', 'Director', 'Sr. Director', 'Director of Directors', 'Assistant Vice President', 'Vice President (one of 400)', 'Sr. Vice President', 'Executive Sr. Vice President', 'Chief Something Officer', 'Interim CEO'];
-const pay = L => Math.round(150 * Math.pow(1.23, L - 1));            // what is left at the end of the month
+const pay = L => Math.round(100 * Math.pow(1.24, L - 1));            // what is left at the end of the month
 const line = L => L < 4 ? 0 : 12 + 2 * L;                            // the management this title needs
 const tier = L => L < 4 ? 0 : L < 9 ? 1 : L < 14 ? 2 : L < 20 ? 3 : 4; // the office gets better
 /* w work, i image, n networking, m management, c money in months of pay */
@@ -29,7 +29,12 @@ const ITEMS = [
   { id: 'raccoon', n: 'Taxidermy raccoon', x: 'His name is Steve. He attends meetings.', p: 8000, eff: { m: 3, i: -1 } },
   { id: 'cup', n: 'Crapley Cup', x: 'Two liters of water. One arm gets stronger.', p: 10000, eff: { i: 2, m: -1 } },
   { id: 'watch', n: 'Gold watch', x: 'It shows other people the time.', p: 12000, eff: { i: 1 } },
-  { id: 'golf', n: 'Golf membership', x: 'The real meetings have 18 holes.', p: 15000, eff: { n: 1, w: -1 } }
+  { id: 'golf', n: 'Golf membership', x: 'The real meetings have 18 holes.', p: 15000, eff: { n: 1, w: -1 } },
+  { id: 'diary', n: 'MontRose Agenda', x: 'The pages are empty. The leather is not.', p: 25000, eff: { w: 2 } },
+  { id: 'pen', n: 'Platinum Pen', x: 'For signing things you did not read.', p: 40000, eff: { m: 2 } },
+  { id: 'card', n: 'Corporate Credit Card', x: 'Dinner with clients. There were no clients.', p: 70000, eff: { n: 2, w: -1 } },
+  { id: 'teeth', n: 'Golden teeth', x: 'Now you smile in meetings. On purpose.', p: 120000, eff: { i: 2, n: -1 } },
+  { id: 'chain', n: 'Rapper necklace', x: 'People hear you before you enter the room.', p: 250000, eff: { n: 3, i: -1 } }
 ];
 /* what HR does for you */
 const HR = { complain: { w: -20, i: -20, n: -20, m: -20 }, champion: {}, senior: { m: 7, i: -20 }, innovation: { w: 12, i: -3, n: -3, m: -3 } };
@@ -37,7 +42,7 @@ const HR = { complain: { w: -20, i: -20, n: -20, m: -20 }, champion: {}, senior:
 const AVATARS = [
   { id: 'nephew', n: 'The Nephew', age: 26, x: 'His uncle is on the board.', s: [35, 35, 50, 5, 0], up: 'The first time he is on the list, somebody crosses him out.', dn: 'Desk tasks give 25% less.', half: 1, uncle: 1 },
   { id: 'over', n: 'The Overachiever', age: 25, x: 'She believes in hard work. Poor thing.', s: [70, 25, 10, 10, 0], up: 'Desk tasks give 25% more.', dn: 'Twice as many people ask her for more work.', extra: 1 },
-  { id: 'mba', n: 'The MBA', age: 31, x: 'He has a framework. And a loan.', s: [40, 55, 20, 50, -100000], up: 'Performance reviews never go down.', dn: 'Starts 100,000 € in debt. That was the MBA.', sure: 1 },
+  { id: 'mba', n: 'The MBA', age: 31, x: 'He has a framework. And a loan.', s: [40, 55, 20, 50, -20000], up: 'Performance reviews never go down.', dn: 'Starts 20,000 € in debt. That was the MBA.', sure: 1 },
   { id: 'changer', n: 'The Career Changer', age: 47, x: 'She has seen three of these companies die.', s: [45, 30, 15, 45, 15000], up: 'Can stay a year longer without a promotion.', dn: '5% more restructuring risk.', calm: 1 },
   { id: 'homeless', n: 'The Homeless Guy', age: 44, x: 'He came in to get warm. HR gave him a badge.', s: [60, 60, 60, 60, 0], up: 'Good at everything. He has survived worse: 6% less risk.', dn: 'None. Nobody has noticed.', street: 1 },
   { id: 'girlie', n: 'The Corporate Girlie', age: 28, x: 'She films her morning at 5 am. Then she works.', s: [35, 60, 25, 10, 0], up: 'Wins 70% of new gossip.', dn: 'Saying no costs double image.', brand: 1 }

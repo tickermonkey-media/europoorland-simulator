@@ -15,8 +15,8 @@ function aged(id, years, tier) {
   if (tier > 2) Object.assign(o, L.lash ? { top: 'jacket', tc: id === 'girlie' ? '#d83a7a' : dk(L.tc, .25), sh: '#ffffff', pocket: '#ffd21f', short: false, cuff: '#ffffff' } : { top: 'suit', tc: dk(L.tc, .25), tie: L.tie || '#d9483b', pocket: '#ffd21f', pc: dk(L.tc, .3), cuff: '#ffffff' });
   return agedCache[k] = o;
 }
-/* what the player wears: the star of the inclusivity champion and the gold watch */
-function you(G) { const a = aged(G.av.id, G.years, tier(G.L)), k = (G.star ? 1 : 0) + (G.items.includes('watch') ? 2 : 0); if (!k) return a; a.v = a.v || {}; return a.v[k] = a.v[k] || { ...a, star: k & 1, watch: k & 2 }; }
+/* what the player wears: the star of the inclusivity champion, the gold watch, the golden teeth and the necklace */
+function you(G) { const a = aged(G.av.id, G.years, tier(G.L)), has = (id, n) => G.items.includes(id) ? n : 0, k = (G.star ? 1 : 0) + has('watch', 2) + has('teeth', 4) + has('chain', 8); if (!k) return a; a.v = a.v || {}; return a.v[k] = a.v[k] || { ...a, star: k & 1, watch: k & 2, teeth: k & 4, chain: k & 8 }; }
 const STAFF = [
   { n: 'Brian from Legal', ch: { skin: '#f4cdb0', hair: 'bald', hc: '#8a6a4a', top: 'suit', tc: '#5a6070', tie: '#8fd0ea', nose: 'big', must: '#8a6a4a', jaw: 1, bw: 146, wa: 146, be: 30, hw: 152, hh: 162, cuff: '#fff' } },
   { n: 'Sandra from Accounting', ch: { skin: '#f6d6c0', hair: 'curly', hc: '#c8702a', brc: '#8a4a1a', top: 'sweater', tc: '#a83a64', st: '#ffb8c8', nose: 'round', glasses: '#2b2b33', lash: 1, jaw: .86, bw: 118, wa: 116, be: 12, hw: 148, hh: 166 } },
