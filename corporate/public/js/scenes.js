@@ -212,7 +212,7 @@ g.at(960, 230, back(t / .5)); g.txt('CORPORATE', 0, 0, 262, '#ffd21f', 'Luckiest
   endParachute(g, G, V) {
     const t = V.t - V.end; layer(g.c, 'para', g => { g.rect(0, 0, W, H, g.vg(0, H, '#4aa8e0', '#9fd8f0', '#e8f8ff')); cloud(g, 300, 220, 1.5); cloud(g, 1600, 330, 1.7); cloud(g, 1300, 90, 1); city(g, 0, 780, W, 300, '#bfe8f8', '#7a98bc', 15); });
     const x = 960 + Math.sin(t * .9) * 120, y = lerp(-600, 330, ease(t / 3)) + Math.sin(t * 1.3) * 14, r = Math.sin(t * .9 + .6) * .1; for (let i = 0; i < 34; i++) { const q = (t * .22 + i * .137) % 1; note(g, (i * 263) % W + Math.sin(q * 9 + i) * 60, -60 + q * 1200, 1.1, q * 8 + i, Math.cos(q * 14 + i)); }
-    g.at(x, y, 1, null, r); for (const q of [-330, -120, 120, 330]) g.ln([[q, 0], [q * .06, 330]], INK, 6); g.blob([[-370, 10], [-330, -130], [-180, -240], [0, -270], [180, -240], [330, -130], [370, 10], [220, -26], [110, 6], [0, -26], [-110, 6], [-220, -26]], '#ffcf3a', 8); for (const q of [-1, 1]) g.ln([[q * 110, 2], [q * 90, -140], [0, -262]], INK, 6, true); g.txt('€', 0, -130, 130, '#b8860b', 'Nunito');
+    g.at(x, y, 1, null, r); for (const q of [-330, -120, 120, 330]) g.ln([[q, 0], [q * .06, 330]], INK, 6); g.blob([[-370, 10], [-330, -130], [-180, -240], [0, -270], [180, -240], [330, -130], [370, 10], [220, -26], [110, 6], [0, -26], [-110, 6], [-220, -26]], '#ffcf3a', 8); for (const q of [-1, 1]) g.ln([[q * 110, 2], [q * 90, -140], [0, -262]], INK, 6, true); g.txt('$', 0, -130, 130, '#b8860b', 'Nunito');
     hero(g, G, V, 0, 690, { s: 1.05, g: 'up', mood: 'grin', brow: .6, shades: true }); g.rest(); if (t > 3) confetti(g, (t - 3) % 6);
   }
 };

@@ -42,7 +42,7 @@ const HR = { complain: { w: -20, i: -20, n: -20, m: -20 }, champion: {}, senior:
 const AVATARS = [
   { id: 'nephew', n: 'The Nephew', age: 26, x: 'His uncle is on the board.', s: [35, 35, 50, 5, 0], up: 'The first time he is on the list, somebody crosses him out.', dn: 'Desk tasks give 25% less.', half: 1, uncle: 1 },
   { id: 'over', n: 'The Overachiever', age: 25, x: 'She believes in hard work. Poor thing.', s: [70, 25, 10, 10, 0], up: 'Desk tasks give 25% more.', dn: 'Twice as many people ask her for more work.', extra: 1 },
-  { id: 'mba', n: 'The MBA', age: 31, x: 'He has a framework. And a loan.', s: [40, 55, 20, 50, -20000], up: 'Performance reviews never go down.', dn: 'Starts 20,000 € in debt. That was the MBA.', sure: 1 },
+  { id: 'mba', n: 'The MBA', age: 31, x: 'He has a framework. And a loan.', s: [40, 55, 20, 50, -20000], up: 'Performance reviews never go down.', dn: 'Starts $20,000 in debt. That was the MBA.', sure: 1 },
   { id: 'changer', n: 'The Career Changer', age: 47, x: 'She has seen three of these companies die.', s: [45, 30, 15, 45, 15000], up: 'Can stay a year longer without a promotion.', dn: '5% more restructuring risk.', calm: 1 },
   { id: 'homeless', n: 'The Homeless Guy', age: 44, x: 'He came in to get warm. HR gave him a badge.', s: [60, 60, 60, 60, 0], up: 'Good at everything. He has survived worse: 6% less risk.', dn: 'None. Nobody has noticed.', street: 1 },
   { id: 'girlie', n: 'The Corporate Girlie', age: 28, x: 'She films her morning at 5 am. Then she works.', s: [35, 60, 25, 10, 0], up: 'Wins 70% of new gossip.', dn: 'Saying no costs double image.', brand: 1 }
@@ -144,7 +144,7 @@ class Game {
     const K = RULES, bribe = (K.bribeMonths + K.bribeStep * this.ways.bribe) * pay(this.L), fav = Math.min(90, K.favor + K.favorStep * this.ways.favor), o = [
       ['demote', this.L > 1 && this.badges > 0, this.L < 2 ? 'You are already an intern.' : 'HR has run out of intern badges.'],
       ['favor', this.ways.favor < K.favors && !this.favored && this.i >= fav && this.n >= fav, this.ways.favor >= K.favors ? 'Only twice per career.' : this.favored ? 'Once per boss.' : `Needs image ${fav} and network ${fav}.`],
-      ['bribe', this.ways.bribe < K.bribes && !this.bribed && this.i >= K.bribeImage && this.cash >= bribe, this.ways.bribe >= K.bribes ? 'Only twice per career.' : this.bribed ? 'Once per boss.' : `Needs ${bribe.toLocaleString('en-US')} € and image ${K.bribeImage}.`]];
+      ['bribe', this.ways.bribe < K.bribes && !this.bribed && this.i >= K.bribeImage && this.cash >= bribe, this.ways.bribe >= K.bribes ? 'Only twice per career.' : this.bribed ? 'Once per boss.' : `Needs $${bribe.toLocaleString('en-US')} and image ${K.bribeImage}.`]];
     if (this.L === TITLES.length) o.push(['parachute', true, '']); return o;
   }
   resolve(id) {
