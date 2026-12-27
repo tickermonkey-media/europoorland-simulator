@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticker Monkey Media</title>
+<meta name="claude:search" content="Company website of Ticker Monkey Media, a small creative company that creates and manages satirical pages, memes, videos and games. Links to the games, the social media pages, the agendas and notebooks, and ways to support the company with a coffee or crypto.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small creative company. We create and manage satirical pages, memes, videos and games.">
+<meta name="theme-color" content="#13134a">
+<link rel="canonical" href="https://t-monkey.com/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:url" content="https://t-monkey.com/"><meta property="og:title" content="Ticker Monkey Media"><meta property="og:description" content="A small creative company. We create and manage satirical pages, memes, videos and games.">
+<meta property="og:image" content="https://t-monkey.com/img/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A monkey in a blue suit rides a rocket past the moon">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ticker Monkey Media"><meta name="twitter:description" content="A small creative company. We create and manage satirical pages, memes, videos and games."><meta name="twitter:image" content="https://t-monkey.com/img/preview.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap">
+<style>
+:root{--night:#13134a;--ink:#12123c;--blue:#2349b6;--sky:#d5ecff;--paper:#fff4da;--jungle:#14513f;--leaf:#1d6e53;--gold:#ffb52e;color-scheme:light}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:#fff;font:500 16.5px/1.55 Poppins,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance;font-weight:800;letter-spacing:-.015em}
+h1{font-size:clamp(35px,4.6vw,58px)}
+h2{font-size:clamp(31px,3.9vw,46px)}
+h3{font-size:21px;line-height:1.25}
+p{margin:0;text-wrap:pretty}
+.in{width:min(1120px,100% - 40px);margin-inline:auto}
+section{position:relative;padding:84px 0 96px}
+.lead{max-width:56ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border:0;border-radius:999px;font:700 16.5px/1.2 Poppins,"Trebuchet MS",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.gold{background:var(--gold);color:var(--ink)}
+.ink{background:var(--ink);color:#fff}
+.ghost{color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.sm{min-height:44px;padding:8px 18px;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px var(--ink)}
+
+/* header */
+header{position:relative;z-index:3;padding-top:18px}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.brand svg{width:44px;height:44px}
+nav{display:flex;align-items:center;gap:26px}
+nav a:not(.btn){text-decoration:none;font-weight:700;font-size:15.5px;padding:10px 0}
+nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+
+/* hero: the night sky */
+.hero{overflow:hidden;padding:0;background:var(--night)}
+.hero .in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:center;min-height:min(640px,calc(100vh - 80px));padding-bottom:110px}
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.moon{position:absolute;right:max(-70px,calc(50% - 720px));top:120px;width:min(470px,40vw)}
+.ship{position:relative;margin-right:-30px}
+.ship svg{overflow:visible;width:100%}
+.fly{animation:fly 5s ease-in-out infinite}
+.fire{transform-origin:-300px 0;animation:fire .28s ease-in-out infinite alternate}
+.wave{transform-origin:18px -205px;animation:wave 1.3s ease-in-out infinite alternate}
+.tw{animation:tw 3.4s ease-in-out infinite alternate}.tw.b{animation-delay:-1.8s}
+@keyframes fly{50%{transform:translateY(-14px) rotate(1.2deg)}}
+@keyframes fire{to{transform:scaleX(1.22)}}
+@keyframes wave{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}
+@keyframes tw{from{opacity:.35}}
+
+/* games: the edge of the planet */
+.games{background:var(--blue);padding-top:30px;overflow-x:clip;overflow-y:visible}
+.games::before{content:"";position:absolute;left:50%;top:-74px;width:170vw;min-width:900px;height:240px;transform:translateX(-50%);border-radius:50%;background:var(--blue);box-shadow:0 -14px 0 #3f6be0,0 -26px 0 #2a3f9c}
+.games .in{position:relative}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:34px;margin-top:34px}
+.game{display:flex;flex-direction:column}
+.game .pic{display:block;border-radius:20px;overflow:hidden;box-shadow:0 10px 0 var(--night);transition:transform .2s}
+.game .pic:hover{transform:translateY(-4px)}
+.game h3{margin-top:30px;font-size:25px}
+.game p{margin:8px 0 20px;max-width:46ch}
+.game .btn{margin-top:20px;align-self:flex-start}
+
+/* our pages: daylight */
+.pages{background:var(--sky);color:var(--ink);padding-top:84px}
+.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:70px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:34px}
+.page{display:flex;flex-direction:column;align-items:flex-start;padding:28px;border-radius:20px;background:#fff;text-decoration:none;transition:transform .2s}
+.page:hover{transform:translateY(-4px)}
+.page img,.page .face{width:92px;height:92px;border-radius:50%}
+.page h3{margin-top:20px}
+.page p{margin:6px 0 22px}
+.page .go{margin-top:auto;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+/* shop */
+.shop{background:var(--paper);color:var(--ink);padding-top:70px;padding-bottom:150px}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px;margin-top:40px}
+.book{display:grid;grid-template-columns:124px minmax(0,1fr);gap:20px;align-items:center}
+.book img{width:100%;transform:rotate(-4deg)}
+.book:nth-child(even) img{transform:rotate(3deg)}
+.book img[src*="napoli"]{border-radius:4px;box-shadow:0 0 0 2.5px var(--ink),5px 6px 0 2px rgba(18,18,60,.28)}
+.book h3{font-size:19px}
+.book p{margin:6px 0 0;font-size:15.5px}
+.soon{display:inline-block;padding:9px 14px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;font-size:15px}
+
+/* support: the landing */
+.support{background:var(--jungle);padding:40px 0 70px}
+.support .edge{height:120px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:end}
+.land svg{width:100%;max-width:470px;margin-inline:auto;overflow:visible}
+.wal{border-radius:16px;background:var(--leaf);margin-top:10px}
+.wal summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 20px;cursor:pointer;list-style:none}
+.wal summary::-webkit-details-marker{display:none}
+.wal summary b{font-weight:700}
+.wal summary span{font-size:15px}
+.wal summary::after{content:"Show";margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.wal[open] summary::after{content:"Hide"}
+.wb{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;padding:6px 20px 20px}
+.qr{width:132px;border-radius:8px}
+code{display:block;margin-bottom:12px;font:500 15px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.lab{margin:34px 0 12px;font-size:21px}
+
+footer{background:#0d382c;padding:40px 0 56px;font-size:15px}
+footer .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 60px}
+footer p+p{margin-top:10px}
+footer p{max-width:62ch}
+footer ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;gap:4px 28px;align-content:start;justify-content:start}
+footer li a{display:inline-block;padding:8px 0}
+
+@media (max-width:860px){
+ header .in{flex-direction:column;align-items:stretch;gap:8px}
+ nav{justify-content:space-between;gap:12px}
+ nav .btn{min-height:0;padding:10px 0;background:none;color:#fff;font-size:15.5px}
+ .hero .in{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:22px;padding-bottom:104px;gap:6px}
+ .ship{width:min(560px,112%);margin:0 -8% 0 -4%}
+ .moon{width:min(400px,84vw);right:-20vw;top:auto;bottom:40px}
+ .sky{top:auto;height:52%}
+ .sgrid{grid-template-columns:minmax(0,1fr);gap:34px}.land{order:2}
+ footer .in{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+ body{font-size:16px}
+ section{padding:64px 0 76px}
+ .games{padding-top:24px}.pages{padding-top:52px}.shop{padding-top:56px;padding-bottom:130px}
+ .hero{padding:0}.support{padding:30px 0 56px}
+ .hero .btns .btn{flex:1 1 auto;padding-inline:16px;white-space:nowrap}
+ .game .btn{align-self:stretch}
+ .page{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:18px;padding:20px}
+ .page img,.page .face{width:72px;height:72px;grid-row:1/4}
+ .page h3{margin-top:0;font-size:19px}.page p{margin-bottom:12px}
+ .book{grid-template-columns:104px minmax(0,1fr);gap:18px}
+ .soon{padding:9px 12px;font-size:14px;white-space:nowrap}
+ .wal summary{flex-wrap:wrap;gap:0 10px;padding-inline:16px}
+ .wal summary span{font-size:14.5px}
+ .wb{grid-template-columns:minmax(0,1fr);padding-inline:16px}
+ .qr{width:160px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <clipPath id="skull"><path d="M400 78C540 78 625 180 625 305S540 533 400 533 175 430 175 305 260 78 400 78Z"/></clipPath>
+  <clipPath id="earL"><circle cx="162" cy="299" r="84"/></clipPath>
+  <symbol id="coin" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#f29b1d"/><circle cx="20.500" cy="22" r="18.500" fill="#ffc23d"/><circle cx="20.500" cy="22" r="13" fill="none" stroke="#ffe08a" stroke-width="2.500"/></symbol>
+  <!-- the monkey's head: 78 to 722 wide, 16 to 533 high -->
+  <g id="skullart">
+   <circle cx="162" cy="299" r="84" fill="#f0803f"/><circle cx="638" cy="299" r="84" fill="#cf602b"/>
+   <circle cx="168" cy="299" r="54" fill="#fbb68c"/><circle cx="632" cy="299" r="54" fill="#eb9a70"/>
+   <path d="M342 96C340 55 352 30 389 16 384 32 388 42 402 52 414 34 434 24 463 27 448 46 448 70 454 98Z" fill="#f0803f"/>
+   <path d="M400 78C540 78 625 180 625 305S540 533 400 533 175 430 175 305 260 78 400 78Z" fill="#f0803f"/>
+   <path clip-path="url(#skull)" d="M498 60C540 190 560 400 470 540L640 540V60Z" fill="#cf602b"/>
+   <path d="M400 212C362 166 262 160 224 236 196 296 222 350 244 386 230 460 268 513 400 513S570 460 556 386C578 350 604 296 576 236 538 160 438 166 400 212Z" fill="#fde2b6"/>
+   <path d="M556 386C550 440 480 490 340 500 356 508 376 513 400 513 532 513 570 460 556 386Z" fill="#f3cb93"/>
+   <g fill="none" stroke="#a4431b" stroke-width="20" stroke-linecap="round"><path d="M247 150Q300 112 356 142"/><path d="M444 142Q500 112 553 150"/></g>
+   <g fill="#f5fbff" stroke="#15153f" stroke-width="22"><circle cx="308" cy="282" r="77"/><circle cx="492" cy="282" r="77"/><path d="M382 272Q400 262 418 272" fill="none"/></g>
+   <g fill="#1d1d42"><ellipse cx="320" cy="287" rx="32" ry="38"/><ellipse cx="496" cy="287" rx="32" ry="38"/></g>
+   <g fill="#fff"><circle cx="332" cy="272" r="12"/><circle cx="508" cy="272" r="12"/></g>
+   <g fill="#a9552a"><ellipse cx="383" cy="389" rx="9" ry="12"/><ellipse cx="417" cy="389" rx="9" ry="12"/></g>
+  </g>
+  <g id="head"><use href="#skullart"/><path d="M322 420Q400 438 478 420 474 498 400 500 326 498 322 420Z" fill="#7d2b1d"/><path d="M352 482Q400 446 448 482 428 500 400 500 372 500 352 482Z" fill="#ff8274"/></g>
+  <g id="headshut"><use href="#skullart"/><path d="M340 436Q400 474 460 436" fill="none" stroke="#7d2b1d" stroke-width="14" stroke-linecap="round"/></g>
+ </defs>
+</svg>
+
+
+<header><div class="in">
+ <a class="brand" href="#top"><svg viewBox="0 0 800 800" aria-hidden="true"><circle cx="400" cy="400" r="400" fill="#2f4fd0"/><g transform="translate(20 116) scale(.95)"><use href="#head"/></g></svg>Ticker Monkey Media</a>
+ <nav aria-label="Main"><a href="#games">Games</a><a href="#pages">Our pages</a><a href="#shop">Shop</a><a class="btn gold sm" href="#support">Support us</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero" aria-label="Welcome">
+ <svg class="sky" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 700" aria-hidden="true"><g fill="#fff"><g class="tw"><circle cx="70" cy="90" r="3"/><circle cx="330" cy="40" r="2"/><circle cx="505" cy="150" r="3.500"/><circle cx="610" cy="70" r="2"/><circle cx="930" cy="560" r="3"/><circle cx="1140" cy="470" r="2.500"/><circle cx="220" cy="560" r="2.500"/><circle cx="560" cy="430" r="2.500"/></g><g class="tw b"><circle cx="180" cy="30" r="2.500"/><circle cx="420" cy="100" r="2"/><circle cx="30" cy="330" r="2.500"/><circle cx="545" cy="290" r="2"/><circle cx="690" cy="590" r="3"/><circle cx="1070" cy="600" r="2"/><circle cx="390" cy="620" r="3"/><circle cx="700" cy="200" r="2.500"/></g></g></svg>
+ <svg class="moon" viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="280" fill="#1d1c5c"/><circle cx="280" cy="280" r="242" fill="#282669"/><circle cx="280" cy="280" r="200" fill="#f3ebdf"/><path d="M340 89C430 170 430 370 330 474A200 200 0 0 0 340 89Z" fill="#d8ccc2"/><g fill="#cfc3b8"><circle cx="205" cy="200" r="42"/><circle cx="320" cy="150" r="22"/><circle cx="160" cy="320" r="26"/><circle cx="278" cy="350" r="50"/><circle cx="400" cy="250" r="30" fill="#b9aaa1"/><circle cx="232" cy="438" r="18"/></g></svg>
+ <div class="in">
+  <div>
+   <h1>Ticker Monkey Media</h1>
+   <p class="lead">We are a small creative company. We create and manage satirical pages, memes, videos and games.</p>
+   <div class="btns"><a class="btn gold" href="#games">See the games</a><a class="btn ghost" href="#pages">See our pages</a></div>
+  </div>
+  <div class="ship"><svg viewBox="-440 -500 820 660" role="img" aria-label="A monkey in a blue suit and round glasses rides a rocket and waves">
+   <g class="fly"><g transform="rotate(-11)">
+    <g class="fire"><path d="M-290-52C-370-56-440-20-480 8-420 6-430 40-460 58-390 56-330 60-290 52Z" fill="#ff6a5a"/><path d="M-290-34C-350-34-390-10-412 6-372 8-376 26-392 36-350 38-316 38-290 34Z" fill="#ffc23d"/></g>
+    <path d="M-150-70C-210-90-262-150-246-206-234-248-176-246-176-206" fill="none" stroke="#cf602b" stroke-width="26" stroke-linecap="round"/>
+    <!-- waving arm, behind the head -->
+    <g class="wave"><path d="M18-196C70-190 104-226 116-296" fill="none" stroke="#2a3a9e" stroke-width="54" stroke-linecap="round"/><path d="M90-296L142-290 138-318 92-324Z" fill="#fff"/><g stroke="#fbd6a0" stroke-width="17" stroke-linecap="round"><path d="M100-352L82-388M112-358L106-402M126-358L132-402M138-348L158-384"/></g><circle cx="119" cy="-342" r="27" fill="#fbd6a0"/></g>
+    <!-- suit -->
+    <path d="M-150-60C-160-150-130-212-70-226H20C70-212 92-150 86-60Z" fill="#3a4fcf"/><path d="M20-226C70-212 92-150 86-60H-10Z" fill="#2c3cab"/>
+    <path d="M-66-232H16L-25-120Z" fill="#fff"/><path d="M-38-228H-12L-15-196-6-150-25-122-44-150-35-196Z" fill="#ffb52e"/>
+    <path d="M-72-232L-104-190-52-120-25-118Z" fill="#5468e6"/><path d="M22-232L54-190 2-120-25-118Z" fill="#4256d2"/>
+    <g transform="translate(-207 -486) scale(.5)"><use href="#head"/></g>
+    <!-- rocket -->
+    <path d="M-250-60L-330-150H-268C-228-130-200-100-180-74Z" fill="#ff6a5a"/><path d="M-250 60L-330 150H-268C-228 130-200 100-180 74Z" fill="#d94b49"/>
+    <rect x="-300" y="-56" width="30" height="112" rx="8" fill="#3f55cf"/>
+    <path d="M-276-74C-120-122 90-112 220-62 280-38 324-14 350 0 324 14 280 38 220 62 90 112-120 122-276 74Z" fill="#f4faff"/>
+    <path d="M-276 0H350C324 14 280 38 220 62 90 112-120 122-276 74Z" fill="#c8d4f4"/>
+    <path d="M200-70C280-38 324-14 350 0H216C216-26 210-50 200-70Z" fill="#ff6a5a"/><path d="M350 0C324 14 280 38 200 70 210 50 216 26 216 0Z" fill="#d94b49"/>
+    <path d="M-232-86L-196-94V94L-232 86Z" fill="#ffb52e"/>
+    <circle cx="124" cy="-6" r="42" fill="#3f55cf"/><circle cx="124" cy="-6" r="29" fill="#a4dcf6"/><path d="M106-12A20 20 0 0 1 124-26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <!-- near leg and arm -->
+    <path d="M-92-84C-20-96 18-50 20 44" fill="none" stroke="#2a3a9e" stroke-width="62" stroke-linecap="butt"/><path d="M-12 42H52V68H-12Z" fill="#fff"/><path d="M-14 68H46C80 68 106 82 108 108H-14Z" fill="#0c0c30"/>
+    <path d="M-122-172C-162-140-160-100-126-78" fill="none" stroke="#4256d2" stroke-width="50" stroke-linecap="round"/><circle cx="-108" cy="-68" r="27" fill="#fbd6a0"/>
+   </g></g>
+  </svg></div>
+ </div>
+</section>
+
+<section class="games" id="games"><div class="in">
+ <h2>Games</h2>
+ <p class="lead">Play in your browser, on a phone or a computer.</p>
+ <div class="pair">
+  <article class="game"><a class="pic" href="https://t-monkey.com/corporate-simulator/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/g-corporate.webp" width="1200" height="630" alt=""></a><h3>Corporate Simulator</h3><p style="margin-bottom:0">Climb the ladder at BS Inc.</p><a class="btn gold" href="https://t-monkey.com/corporate-simulator/" target="_blank" rel="noopener" aria-label="Play Corporate Simulator">Play</a></article>
+  <article class="game"><a class="pic" href="https://t-monkey.com/europoor-simulator/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/g-europoorland.webp" width="1200" height="630" alt=""></a><h3>Europoorland Simulator</h3><p style="margin-bottom:0">Run a continent. Feed the lobsters.</p><a class="btn gold" href="https://t-monkey.com/europoor-simulator/" target="_blank" rel="noopener" aria-label="Play Europoorland Simulator">Play</a></article>
+ </div></div>
+</section>
+
+<section class="pages" id="pages">
+ <svg class="edge" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V44C40 16 110 14 150 38 190 2 290 0 330 34 380 14 440 18 470 42 520 8 620 6 660 40 700 22 750 22 780 40 830 0 940 0 980 36 1030 16 1080 18 1110 42 1140 28 1175 28 1200 40V70Z" fill="#d5ecff"/></svg>
+ <div class="in">
+ <h2>Our pages</h2>
+ <p class="lead">Follow the projects we run on social media.</p>
+ <div class="list">
+  <a class="page" href="https://www.youtube.com/@ticker-monkey" target="_blank" rel="noopener"><svg class="face" viewBox="0 0 800 800" aria-hidden="true"><circle cx="400" cy="400" r="400" fill="#2f4fd0"/><g transform="translate(20 116) scale(.95)"><use href="#head"/></g></svg><h3 lang="en">Ticker Monkey</h3><p>Videos about investing and the world</p><span class="go">Follow on YouTube</span></a>
+  <a class="page" href="https://www.facebook.com/ireborbonesullaluna" target="_blank" rel="noopener"><img src="img/p-napoli.webp" width="288" height="288" alt=""><h3 lang="it">Il programma spaziale Borbonico ed altri primati Napoletani</h3><p>Satire about Naples, in Italian</p><span class="go">Follow on Facebook</span></a>
+  <a class="page" href="https://x.com/GenevaInvestor" target="_blank" rel="noopener"><img src="img/p-geneva.webp" width="288" height="288" alt=""><h3 lang="en">GenevaInvestor</h3><p>Markets, economics and memes</p><span class="go">Follow on X</span></a>
+ </div></div>
+</section>
+
+<section class="shop" id="shop"><div class="in">
+ <h2>Agendas and notebooks</h2>
+ <p class="lead">Our projects, on real paper.</p>
+ <div class="books">
+  <article class="book"><img loading="lazy" src="img/b-napoli.webp" width="480" height="749" alt="Blue cover with a cork board, a small train and a slice of pizza"><div><h3 lang="it">Quando Napoli era più forte di Gran Bretagna, Francia e Spagna</h3><p>Notebook by Dott.&nbsp;Ciro&nbsp;Panzana, in Italian</p><div style="margin-top:14px"><a class="btn ink sm" href="https://www.amazon.it/dp/B092XK3M41" target="_blank" rel="noopener">Get it on Amazon</a></div></div></article>
+  <article class="book"><img loading="lazy" src="img/b-corporate.webp" width="480" height="727" alt="Purple notebook with a leaf on the cover"><div><h3 lang="en">Corporate Agenda</h3><div style="margin-top:14px"><span class="soon">Coming soon on Amazon</span></div></div></article>
+  <article class="book"><img loading="lazy" src="img/b-europoor.webp" width="480" height="749" alt="Blue notebook with a lobster on the cover"><div><h3 lang="en">Europoor Agenda</h3><div style="margin-top:14px"><span class="soon">Coming soon on Amazon</span></div></div></article>
+ </div></div>
+</section>
+
+<section class="support" id="support">
+ <svg class="edge" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V70C160 10 330 20 520 66 720 112 900 0 1200 40V120Z" fill="#2c8a68"/><path d="M0 121V100C200 60 360 70 560 96 780 124 960 60 1200 84V121Z" fill="#14513f"/></svg>
+ <div class="in sgrid">
+  <div class="land"><svg viewBox="0 0 520 560" role="img" aria-label="The monkey has landed and holds a cup of coffee, next to his parked rocket">
+   <ellipse cx="260" cy="532" rx="250" ry="24" fill="#0d382c"/>
+   <!-- parked rocket -->
+   <g transform="translate(408 330) rotate(-82) scale(.62)"><path d="M-250-60L-330-150H-268C-228-130-200-100-180-74Z" fill="#ff6a5a"/><path d="M-250 60L-330 150H-268C-228 130-200 100-180 74Z" fill="#d94b49"/><rect x="-300" y="-56" width="30" height="112" rx="8" fill="#3f55cf"/><path d="M-276-74C-120-122 90-112 220-62 280-38 324-14 350 0 324 14 280 38 220 62 90 112-120 122-276 74Z" fill="#f4faff"/><path d="M-276 0H350C324 14 280 38 220 62 90 112-120 122-276 74Z" fill="#c8d4f4"/><path d="M200-70C280-38 324-14 350 0H216C216-26 210-50 200-70Z" fill="#ff6a5a"/><path d="M350 0C324 14 280 38 200 70 210 50 216 26 216 0Z" fill="#d94b49"/><path d="M-232-86L-196-94V94L-232 86Z" fill="#ffb52e"/><circle cx="110" cy="-4" r="42" fill="#3f55cf"/><circle cx="110" cy="-4" r="29" fill="#a4dcf6"/></g>
+   <!-- monkey -->
+   <path d="M130 450C60 452 24 400 40 350 52 316 98 322 94 356" fill="none" stroke="#cf602b" stroke-width="22" stroke-linecap="round"/>
+   <path d="M142 420H198V506H142ZM206 420H262V506H206Z" fill="#26358f"/><path d="M134 506H200V530H112C112 516 120 508 134 506ZM206 506H270C284 508 292 516 292 530H206Z" fill="#0c0c30"/>
+   <path d="M118 440C112 360 134 300 172 288H232C270 300 292 360 286 440Z" fill="#3a4fcf"/><path d="M232 288C270 300 292 360 286 440H214Z" fill="#2c3cab"/>
+   <path d="M168 284H236L202 380Z" fill="#fff"/><path d="M191 288H213L210 314 218 350 202 376 186 350 194 314Z" fill="#ffb52e"/><path d="M166 284L140 318 180 378 202 382Z" fill="#5468e6"/><path d="M238 284L264 318 224 378 202 382Z" fill="#4256d2"/>
+   <g transform="translate(14 28) scale(.47)"><use href="#headshut"/></g>
+   <path d="M140 326C96 356 98 404 132 420" fill="none" stroke="#4256d2" stroke-width="40" stroke-linecap="round"/><circle cx="142" cy="424" r="20" fill="#fbd6a0"/>
+   <path d="M266 326C312 352 306 398 276 396" fill="none" stroke="#4256d2" stroke-width="40" stroke-linecap="round"/>
+   <g><path d="M288 362h16a16 16 0 0 1 0 34h-16" fill="none" stroke="#ff6a5a" stroke-width="10"/><rect x="224" y="346" width="68" height="66" rx="12" fill="#ff6a5a"/><path d="M224 346h68v14h-68z" fill="#d94b49"/><g class="tw" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M246 334q-8-10 0-20"/><path d="M270 334q-8-10 0-20"/></g></g><circle cx="262" cy="396" r="20" fill="#fbd6a0"/>
+  </svg></div>
+  <div>
+   <h2>Support us</h2>
+   <p class="lead">Most of what we make is free. If you enjoy it, you can buy us a coffee.</p>
+   <div class="btns"><a class="btn gold" href="https://ko-fi.com/tipthemonkey" target="_blank" rel="noopener">Buy us a coffee</a></div>
+   <h3 class="lab">Or send crypto</h3>
+   <details class="wal"><summary><b>Bitcoin</b><span>Bitcoin network only</span></summary><div class="wb"><svg class="qr" viewBox="-3 -3 35 35" role="img" aria-label="Square code with the Bitcoin address" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h35v35h-35z"/><path fill="#12123c" d="M0 0h7v1h-7zM9 0h3v1h-3zM16 0h1v1h-1zM18 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM14 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM15 2h2v1h-2zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM11 3h4v1h-4zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h3v1h-3zM16 4h1v1h-1zM18 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM12 5h2v1h-2zM15 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM11 7h2v1h-2zM18 7h3v1h-3zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h3v1h-3zM13 8h1v1h-1zM15 8h3v1h-3zM20 8h1v1h-1zM22 8h5v1h-5zM1 9h1v1h-1zM3 9h2v1h-2zM8 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM19 9h2v1h-2zM22 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM13 10h6v1h-6zM20 10h1v1h-1zM25 10h1v1h-1zM0 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM24 11h2v1h-2zM2 12h5v1h-5zM8 12h1v1h-1zM10 12h2v1h-2zM13 12h2v1h-2zM17 12h1v1h-1zM23 12h1v1h-1zM26 12h2v1h-2zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM19 13h6v1h-6zM26 13h1v1h-1zM28 13h1v1h-1zM1 14h7v1h-7zM10 14h1v1h-1zM14 14h3v1h-3zM26 14h2v1h-2zM0 15h2v1h-2zM4 15h2v1h-2zM9 15h1v1h-1zM14 15h1v1h-1zM19 15h2v1h-2zM25 15h1v1h-1zM28 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h3v1h-3zM13 16h5v1h-5zM26 16h2v1h-2zM0 17h1v1h-1zM2 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h4v1h-4zM14 17h1v1h-1zM18 17h3v1h-3zM22 17h3v1h-3zM26 17h3v1h-3zM0 18h1v1h-1zM4 18h3v1h-3zM9 18h3v1h-3zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h2v1h-2zM26 18h1v1h-1zM0 19h1v1h-1zM2 19h3v1h-3zM8 19h1v1h-1zM15 19h1v1h-1zM19 19h2v1h-2zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h2v1h-2zM0 20h1v1h-1zM2 20h1v1h-1zM6 20h4v1h-4zM12 20h6v1h-6zM20 20h8v1h-8zM8 21h2v1h-2zM11 21h2v1h-2zM14 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM27 21h2v1h-2zM0 22h7v1h-7zM9 22h2v1h-2zM12 22h1v1h-1zM15 22h1v1h-1zM17 22h4v1h-4zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM15 23h1v1h-1zM18 23h3v1h-3zM24 23h2v1h-2zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM16 24h3v1h-3zM20 24h9v1h-9zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM11 25h1v1h-1zM16 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h2v1h-2zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h4v1h-4zM13 26h1v1h-1zM15 26h1v1h-1zM19 26h1v1h-1zM22 26h3v1h-3zM26 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM15 27h1v1h-1zM20 27h4v1h-4zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h4v1h-4zM16 28h4v1h-4zM21 28h1v1h-1zM23 28h4v1h-4z"/></svg><div><code id="aBTC">bc1qjjsv7zjr7esxdgfev0ddrugr58x03krmdz7mrp</code><button class="btn ink sm" type="button" data-copy="aBTC">Copy address</button></div></div></details><details class="wal"><summary><b>Ethereum</b><span>Ethereum network only</span></summary><div class="wb"><svg class="qr" viewBox="-3 -3 35 35" role="img" aria-label="Square code with the Ethereum address" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h35v35h-35z"/><path fill="#12123c" d="M0 0h7v1h-7zM8 0h4v1h-4zM13 0h1v1h-1zM15 0h1v1h-1zM20 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h3v1h-3zM16 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM15 2h3v1h-3zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM11 3h3v1h-3zM18 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h2v1h-2zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM14 7h1v1h-1zM16 7h3v1h-3zM20 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h2v1h-2zM14 8h1v1h-1zM16 8h4v1h-4zM21 8h5v1h-5zM28 8h1v1h-1zM0 9h3v1h-3zM4 9h2v1h-2zM7 9h2v1h-2zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM20 9h3v1h-3zM24 9h1v1h-1zM26 9h3v1h-3zM2 10h3v1h-3zM6 10h2v1h-2zM9 10h1v1h-1zM11 10h7v1h-7zM21 10h1v1h-1zM23 10h1v1h-1zM27 10h2v1h-2zM1 11h1v1h-1zM7 11h1v1h-1zM9 11h4v1h-4zM17 11h1v1h-1zM22 11h2v1h-2zM25 11h1v1h-1zM28 11h1v1h-1zM3 12h6v1h-6zM11 12h2v1h-2zM16 12h2v1h-2zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM0 13h2v1h-2zM3 13h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h4v1h-4zM18 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h3v1h-3zM1 14h1v1h-1zM3 14h1v1h-1zM6 14h2v1h-2zM9 14h4v1h-4zM14 14h5v1h-5zM20 14h6v1h-6zM27 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM17 15h3v1h-3zM22 15h2v1h-2zM25 15h1v1h-1zM27 15h2v1h-2zM2 16h2v1h-2zM6 16h2v1h-2zM14 16h1v1h-1zM17 16h3v1h-3zM21 16h1v1h-1zM25 16h1v1h-1zM28 16h1v1h-1zM0 17h2v1h-2zM3 17h1v1h-1zM5 17h1v1h-1zM8 17h2v1h-2zM12 17h2v1h-2zM15 17h2v1h-2zM20 17h1v1h-1zM22 17h3v1h-3zM26 17h3v1h-3zM2 18h3v1h-3zM6 18h3v1h-3zM11 18h6v1h-6zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h3v1h-3zM11 19h1v1h-1zM15 19h4v1h-4zM20 19h2v1h-2zM23 19h1v1h-1zM27 19h2v1h-2zM0 20h4v1h-4zM5 20h5v1h-5zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h9v1h-9zM8 21h3v1h-3zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h2v1h-2zM27 21h2v1h-2zM0 22h7v1h-7zM8 22h3v1h-3zM12 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM16 23h3v1h-3zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM13 24h2v1h-2zM17 24h1v1h-1zM19 24h7v1h-7zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h2v1h-2zM14 25h3v1h-3zM18 25h1v1h-1zM20 25h2v1h-2zM23 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM10 26h2v1h-2zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h2v1h-2zM21 26h1v1h-1zM23 26h1v1h-1zM27 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h2v1h-2zM15 27h4v1h-4zM20 27h3v1h-3zM25 27h1v1h-1zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h2v1h-2zM16 28h3v1h-3zM20 28h6v1h-6zM27 28h1v1h-1z"/></svg><div><code id="aETH">0x14ef8de3b09afca530534e0e79e1c0d629456d69</code><button class="btn ink sm" type="button" data-copy="aETH">Copy address</button></div></div></details><details class="wal"><summary><b>Solana</b><span>Solana network only</span></summary><div class="wb"><svg class="qr" viewBox="-3 -3 39 39" role="img" aria-label="Square code with the Solana address" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h39v39h-39z"/><path fill="#12123c" d="M0 0h7v1h-7zM9 0h1v1h-1zM14 0h2v1h-2zM17 0h2v1h-2zM21 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM18 1h2v1h-2zM21 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h5v1h-5zM18 2h4v1h-4zM23 2h2v1h-2zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h2v1h-2zM18 3h1v1h-1zM20 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h3v1h-3zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h2v1h-2zM13 5h1v1h-1zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM13 7h1v1h-1zM19 7h2v1h-2zM24 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM8 8h1v1h-1zM10 8h2v1h-2zM14 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM25 8h2v1h-2zM28 8h2v1h-2zM31 8h1v1h-1zM0 9h3v1h-3zM4 9h1v1h-1zM8 9h4v1h-4zM13 9h2v1h-2zM16 9h3v1h-3zM21 9h1v1h-1zM27 9h2v1h-2zM31 9h2v1h-2zM1 10h1v1h-1zM3 10h4v1h-4zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM20 10h1v1h-1zM23 10h2v1h-2zM29 10h1v1h-1zM31 10h2v1h-2zM0 11h2v1h-2zM4 11h2v1h-2zM7 11h1v1h-1zM11 11h3v1h-3zM16 11h1v1h-1zM18 11h2v1h-2zM23 11h1v1h-1zM28 11h4v1h-4zM1 12h1v1h-1zM4 12h1v1h-1zM6 12h2v1h-2zM10 12h1v1h-1zM13 12h3v1h-3zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h2v1h-2zM26 12h2v1h-2zM31 12h2v1h-2zM0 13h5v1h-5zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h4v1h-4zM21 13h3v1h-3zM27 13h1v1h-1zM31 13h1v1h-1zM0 14h3v1h-3zM6 14h2v1h-2zM13 14h3v1h-3zM17 14h3v1h-3zM21 14h2v1h-2zM24 14h5v1h-5zM0 15h1v1h-1zM2 15h4v1h-4zM9 15h1v1h-1zM12 15h3v1h-3zM20 15h1v1h-1zM23 15h3v1h-3zM29 15h4v1h-4zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h3v1h-3zM10 16h4v1h-4zM15 16h1v1h-1zM19 16h1v1h-1zM22 16h2v1h-2zM25 16h2v1h-2zM28 16h1v1h-1zM32 16h1v1h-1zM0 17h2v1h-2zM3 17h1v1h-1zM9 17h1v1h-1zM13 17h2v1h-2zM18 17h1v1h-1zM20 17h3v1h-3zM26 17h4v1h-4zM31 17h1v1h-1zM1 18h7v1h-7zM9 18h1v1h-1zM12 18h6v1h-6zM19 18h2v1h-2zM22 18h2v1h-2zM25 18h1v1h-1zM28 18h3v1h-3zM32 18h1v1h-1zM1 19h3v1h-3zM5 19h1v1h-1zM8 19h1v1h-1zM10 19h2v1h-2zM13 19h3v1h-3zM17 19h1v1h-1zM19 19h2v1h-2zM24 19h4v1h-4zM29 19h2v1h-2zM32 19h1v1h-1zM1 20h3v1h-3zM6 20h3v1h-3zM10 20h2v1h-2zM15 20h2v1h-2zM18 20h1v1h-1zM24 20h1v1h-1zM27 20h4v1h-4zM0 21h2v1h-2zM4 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM15 21h3v1h-3zM19 21h1v1h-1zM23 21h1v1h-1zM25 21h4v1h-4zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h2v1h-2zM6 22h1v1h-1zM9 22h2v1h-2zM12 22h3v1h-3zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h8v1h-8zM31 22h2v1h-2zM0 23h1v1h-1zM2 23h4v1h-4zM12 23h3v1h-3zM16 23h4v1h-4zM22 23h1v1h-1zM24 23h1v1h-1zM30 23h1v1h-1zM0 24h3v1h-3zM5 24h4v1h-4zM15 24h2v1h-2zM20 24h2v1h-2zM24 24h6v1h-6zM8 25h1v1h-1zM10 25h1v1h-1zM13 25h3v1h-3zM19 25h1v1h-1zM21 25h4v1h-4zM28 25h5v1h-5zM0 26h7v1h-7zM10 26h1v1h-1zM13 26h2v1h-2zM19 26h1v1h-1zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h3v1h-3zM13 27h1v1h-1zM15 27h4v1h-4zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h5v1h-5zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h7v1h-7zM30 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h2v1h-2zM20 29h1v1h-1zM22 29h2v1h-2zM25 29h1v1h-1zM27 29h2v1h-2zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h2v1h-2zM13 30h1v1h-1zM15 30h2v1h-2zM19 30h1v1h-1zM22 30h2v1h-2zM25 30h1v1h-1zM28 30h2v1h-2zM31 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h2v1h-2zM16 31h3v1h-3zM22 31h3v1h-3zM26 31h7v1h-7zM0 32h7v1h-7zM9 32h2v1h-2zM12 32h2v1h-2zM17 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h3v1h-3zM27 32h3v1h-3z"/></svg><div><code id="aSOL">Aj8WSUqkdj1tSxyfSDHRUoMEQZznzHhxTZbi7kZxgJhX</code><button class="btn ink sm" type="button" data-copy="aSOL">Copy address</button></div></div></details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="in">
+ <div><p>© 2026 Ticker Monkey Media</p><p>Satire and entertainment. Nothing on this site is financial advice.</p></div>
+ <ul><li><a href="https://www.youtube.com/@ticker-monkey" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.facebook.com/ireborbonesullaluna" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://x.com/GenevaInvestor" target="_blank" rel="noopener">X</a></li></ul>
+</div></footer>
+
+<script>
+{
+const $$ = s => [...document.querySelectorAll(s)];
+for (const b of $$('[data-copy]')) b.addEventListener('click', async () => {
+  const code = document.getElementById(b.dataset.copy);
+  let ok = false;
+  try { await navigator.clipboard.writeText(code.textContent); ok = true; } catch (e) {}
+  if (!ok) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { ok = document.execCommand('copy'); } catch (e) {} }
+  const was = 'Copy address'; b.textContent = ok ? 'Copied' : 'Press and hold to copy'; setTimeout(() => { b.textContent = was; }, 2200);
+});
+}
+</script>
+</body>
+</html>
