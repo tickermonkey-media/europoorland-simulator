@@ -198,7 +198,7 @@ const coinPic = g => { g.ell(60, 72, 44, 44, '#ffd21f', 7); g.ell(60, 72, 31, 31
 const buy = () => window.open(AGENDA.link, '_blank', 'noopener'), hard = () => window.open(AGENDA.hard, '_blank', 'noopener');
 function europoorize() {
   extra({ sup: 1, own: 'agenda', keep: 1, title: 'Europoorize yourself', text: 'The Europoor Agenda, on paper.\nIt complies with everything.\nEvery copy supports the project.', bg: '#ffd21f', draw: (g, t) => { g.at(0, 0, .5); char(g, CAST.JOAO, 380, 680, { s: 1.12, t, noleg: true, g: 'present', mood: 'grin', talk: t < 1.6 ? Math.max(0, .5 + .5 * Math.sin(t * 18)) : 0 }); agenda(g, 860, 286 + Math.sin(t * 2.4) * 7, 1.12 * back(t / .4), .07); g.rest(); },
-    a: [...(AGENDA.link ? [[AGENDA.hard ? 'GET THE PAPERBACK' : 'GET IT ON AMAZON', buy, 'y', null, AGENDA.hard ? 'On Amazon' : 'Paperback'], ...(AGENDA.hard ? [['GET THE HARDCOVER', hard, 'bl', null, 'It stops a fork.']] : [])] : [['COMING SOON ON AMAZON', () => {}, 'y', null, 'Waiting for 14 permits.', true]]), ['BACK TO POWER', () => 'close', 'gr']] });
+    a: [...(AGENDA.link ? [[AGENDA.hard ? 'GET THE PAPERBACK' : 'GET IT ON AMAZON', buy, 'y', null, AGENDA.hard ? 'On Amazon' : ''], ...(AGENDA.hard ? [['GET THE HARDCOVER', hard, 'bl', null, 'It stops a fork.']] : [])] : [['COMING SOON ON AMAZON', () => {}, 'y', null, 'Waiting for 14 permits.', true]]), ['BACK TO POWER', () => 'close', 'gr']] });
 }
 /* Support Us: a short list. Crypto opens the addresses in the same window. Ko-fi shows up when KOFI has a link */
 function support(view = 'list') {
