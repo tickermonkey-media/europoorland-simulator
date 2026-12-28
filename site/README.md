@@ -3,7 +3,7 @@
 The website of T-Monkey Media, with the games under it.
 
 * `public/`: the website.
-* `build.sh`: copies the games next to it, as `/europoor-simulator/`, `/corporate-simulator/` and `/Neoborboni/`.
+* `build.sh`: copies the games next to it, as `/europoor-simulator/`, `/corporate-simulator/`, `/Neoborboni/` and `/europoor-calculator/`.
 * `functions/`: the rankings of the games. Same code and same databases as the first addresses (pages.dev).
 * `functions/api/contact.js` and `contact-mail/worker.js`: the contact form. The address it writes to is a secret kept at Cloudflare, never in this repository.
 
