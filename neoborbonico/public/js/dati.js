@@ -54,7 +54,7 @@ const D = {
   genVia: [['generale', 'La U.S.S. Cazzimma è pronta. Il motorino all\'uscita lo abbiamo spostato in tre, a mano. Si parte?']],
   genTorna: [['generale', 'Il razzo sta sempre qui. Ha preso la residenza.']],
   mass2: [['mass', 'We lost to a cousin. A cousin!']],
-  scu0: [['scu', 'Dottò! Vi pare modo? Mi avete rotto lo specchietto della carrozza!'], ['io', 'Ma io vado a piedi.'], ['scu', 'Peggio! Senza assicurazione! Sono 40 ducati, subito e senza ricevuta.']],
+  scu0: [['scu', 'Dottò! Vi pare modo? Mi avete rotto lo specchietto della carrozza!'], ['io', 'Ma io vado a piedi.'], ['scu', 'Peggio! Un pedone che rompe gli specchietti! Sono 40 ducati, subito e senza ricevuta.']],
   scuVinto: [['scu', 'E va bene, dottò. Siete più bravo di me. Lo specchietto tenetevelo voi, tanto era già rotto.'], ['scu', 'Voi con questa faccia tosta potete arrivare sulla Luna.']],
   scu2: [['scu', 'Dottò, per voi il parcheggio è gratis. Fate voi un\'offerta. Diciamo cinque ducati.']],
   pap0: [['pap', 'Un momento! Permettete? Sono Alessandro Pappappero, noto storico sabaudo. Che meraviglia questi primati. E le fonti, dove sono?'], ['io', 'Le fonti le hanno nascoste.'], ['pap', 'Ma è bellissimo! Sentite allora che cosa dicono i documenti.']],
@@ -95,20 +95,17 @@ const INGEGNERI = [
 const TIPI = ['PROVA', 'NUMERO', 'PRIMATO ALTRUI'];
 const MOSSE = [['Sconcertanti Documenti', 'contro le prove'], ['Lo Dice Mio Cugino', 'contro i numeri'], ['Arrubbato!', 'contro i primati altrui']];
 const NEMICI = {
-  scugnizzo: {
-    n: 'Lo Scugnizzo', fig: 'd_scugnizzo', fondo: 'napoli', pz: 74, male: [4, 10], aiuto: 1, eta: 3.4,
-    f: [
-      { c: 1, t: 'Dottò, sono 40 ducati di specchietto. Prezzo di fabbrica.', r: 'Mio cugino li vende a due. Ed erano già rotti pure quelli.' },
-      { c: 0, t: 'Guardate il graffio. È la prova!', r: 'Questo documento data il graffio al 1734. È patrimonio del Regno, non si tocca.' },
-      { c: 2, t: 'Questo specchietto lo inventò un artigiano di Parigi!', r: 'Arrubbato! Parigi è un vicolo dei Quartieri, l\'hanno solo allargato.' },
-      { c: 0, t: 'Tengo un testimone. È mio fratello, ha visto tutto.', r: 'Qui risulta che vostro fratello è in malattia dal 1822. Agli occhi.' },
-      { c: 1, t: 'Facciamo 30 ducati e non chiamiamo l\'assicurazione.', r: 'Mio cugino l\'assicurazione l\'ha chiamata una volta. Si sono messi a ridere insieme.' },
-      { c: 2, t: 'La truffa dello specchietto l\'hanno inventata i Romani!', r: 'Arrubbata! E ai Romani l\'abbiamo venduta noi, due volte.' }
+  scugnizzo: { // una trattativa di due o tre mosse: ogni scusa funziona, quella giusta di piu
+    n: 'Lo Scugnizzo', fig: 'd_scugnizzo', fondo: 'napoli', pz: 100, male: [6, 6], eta: 3,
+    scuse: [
+      { b: ['Non ho l\'assicurazione', 'scaduta nel 1734'], io: 'L\'assicurazione? Mi è scaduta nel 1734. Insieme al cavallo.', re: 'Senza assicurazione? Dottò, ma allora siete uno di noi! E io che vi facevo turista.', g: 'TUTTI SCOPERTI!' },
+      { b: ['Sono juventino', 'da confessare piano'], io: 'Vi devo confessare una cosa. Sono juventino.', re: 'Juventino? A Napoli? Dottò, voi avete già sofferto abbastanza. Condoglianze alla famiglia.', g: 'CONDOGLIANZE!' },
+      { b: ['Non ho contanti', 'solo carta, con ricevuta'], io: 'Non ho contanti. Accettate la carta? Con ricevuta, però.', re: 'La ricevuta? Dottò, abbassate la voce, che ci sente qualcuno!', g: 'CON RICEVUTA!' }
     ],
-    no: ['Dottò, questo non c\'entra niente.', 'Bella parlantina. Sempre 40 ducati sono.', 'Mi state facendo perdere clienti.']
+    f: [ { c: 2, t: 'Dottò, sono 40 ducati di specchietto. In contanti, che la carta si bagna.' }, { c: 0, t: 'Allora chiamiamo l\'assicurazione! La vostra, naturalmente.' }, { c: 1, t: 'E va bene. Fatelo almeno per la maglia, dottò! Per il Napoli!' } ]
   },
   pappappero: {
-    n: 'Storico Sabaudo', fig: 'd_pappappero', fondo: 'napoli', pz: 86, male: [5, 12], eta: 3,
+    n: 'Storico Sabaudo', fig: 'd_pappappero', fondo: 'napoli', gare: ['ago', 'pastiera', 'pizza'], pz: 86, male: [5, 12], eta: 3,
     f: [
       { c: 1, t: 'Di quei 443 milioni, in oro erano 9,3. Quasi tutto il resto era argento!', r: 'Mio cugino li contò al buio. Luccicavano tutti.' },
       { c: 2, t: 'La prima ferrovia pubblica a vapore? Inghilterra, 1825. Che storia!', r: 'Arrubbata! Il treno era nostro. Si era solo perso.' },
@@ -136,7 +133,7 @@ const NEMICI = {
     no: ['How quaint. Un altro biscotto?', 'We are not amused. Nemmeno con questi denti.', 'Very interesting. Lo scriva in triplice copia.']
   },
   pappapperoL: {
-    n: 'Storico Sabaudo', fig: 'd_pappapperoL', fondo: 'luna', pz: 120, male: [6, 14], eta: 2.5,
+    n: 'Storico Sabaudo', fig: 'd_pappapperoL', fondo: 'luna', gare: ['pizza', 'ago', 'pastiera'], pz: 120, male: [6, 14], eta: 2.5,
     f: [
       { c: 1, t: 'La Luna dista in media 384.400 chilometri dalla Terra. Vertiginoso!', r: 'Mio cugino ci mise venti minuti. Passò per l\'interno.' },
       { c: 2, t: 'Galileo osservò la Luna col telescopio nel 1609. Che pagine, che pagine!', r: 'Arrubbata! Il telescopio era nostro. Lui ci guardava la vicina.' },
@@ -150,5 +147,8 @@ const NEMICI = {
     no: ['Nota 14: "Affermazione priva di riscontri".', 'Straordinario! Lo metto nel capitolo sulle bufale.', 'E questo, scusate, dove sta scritto?']
   }
 };
+/* mini giochi che si alternano nei duelli con lo Storico Sabaudo */
+const PASTIERA = [['m_ricotta', 'la ricotta'], ['m_grano', 'il grano'], ['m_fiori', 'i fiori d\'arancio']];
+const FUORI = ['Fuori! Se l\'è presa il gatto.', 'Fuori! Questa pastiera la vendiamo a Cuneo.', 'Fuori! Nonna Concetta ha visto tutto.'];
 const CERTIFICATO = ['Mi dispiace, sono in malattia fino a lunedì.', 'Il medico mi ha prescritto di avere ragione.', 'Ho la febbre storica. Non posso ascoltare.'];
 const GRADI = [[27, 'Vero Primate Napoletano'], [23, 'Imperatore Dio Onorario'], [18, 'Ricercatore Senza Fonti'], [0, 'Cugino di Primo Grado']];

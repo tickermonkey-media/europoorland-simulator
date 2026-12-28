@@ -62,7 +62,7 @@ function popola(n) {
     P('generale', 'generale', 55.2, 114, 'generale', decolla),
     P('ing0', 'ing1', 48.4, 99.4, 'ing', () => cura(0), { ing: 0 }), P('ing1', 'ing2', 31.6, 25, 'ing', () => cura(1), { ing: 1 }), P('ing2', 'ing3', 97.2, 22, 'ing', () => cura(2), { ing: 2 }),
     P('droide', 'droide', 38.4, 50, 'droide', () => parla(D.droide)), P('scimmia', 'scimmia', 69.4, 47.6, 'scimmia', () => parla(D.scimmia)),
-    P('p1', 'p1', 72.6, 24, 'gente', () => parla(D.p1)), P('p2', 'p2', 92, 71, 'gente', () => parla(D.p2)), P('p3', 'p3', 71, 70.6, 'gente', () => parla(D.p3)), P('p4', 'p4', 31.6, 48.8, 'gente', () => parla(D.p4)), P('p5', 'p5', 109.6, 71, 'gente', () => parla(D.p5)), P('carr', 'carrettiere', 22.2, 85.2, 'carr', () => visita(LUOGHI.napoli.find(l => l.k === 'parmigiano'))),
+    P('p1', 'p1', 72.6, 24, 'gente', () => parla(D.p1)), P('p2', 'p2', 92, 71, 'gente', () => parla(D.p2)), P('p3', 'p3', 71, 70.6, 'gente', () => parla(D.p3)), P('p4', 'p4', 31.6, 48.8, 'gente', () => parla(D.p4)), P('p5', 'p5', 96.4, 73.4, 'gente', () => parla(D.p5)), P('carr', 'carrettiere', 22.2, 85.2, 'carr', () => visita(LUOGHI.napoli.find(l => l.k === 'parmigiano'))),
     papCittadino(), P('mass', 'massoni', 50.4, 119.6, 'mass', async () => { if (ST.mass) return parla(D.mass2); await parla(D.mass0); await contro('massoni'); ST.mass = 1; await parla(D.massVinti); }, { largo: 26 }), scugnizzo()
   ];
   else Mondo.gente = [
@@ -70,11 +70,11 @@ function popola(n) {
   ];
 }
 /* chi sfida: si puo affrontare quando si vuole. Il primo duello della partita spiega le risposte */
-const contro = id => Duello.sfida(id, !ST.scu && !ST.pap && !ST.mass);
+const contro = id => Duello.sfida(id, !ST.pap && !ST.mass);
 const vinciPap = async () => { await parla(D.pap0); await contro('pappappero'); ST.pap = 1; await parla(D.papVinto); };
 const vinciScu = async () => { await parla(D.scu0); await contro('scugnizzo'); ST.scu = 1; await parla(D.scuVinto); };
 const papCittadino = () => { const dopo = unaVolta('pap2', 'pap2', 'pap3'); return P('pap', 'pappappero', 67.6, 23, 'pap', () => ST.pap ? dopo() : vinciPap()); };
-const scugnizzo = () => P('scu', 'scugnizzo', 91.6, 92.6, 'scu', () => ST.scu ? parla(D.scu2) : vinciScu());
+const scugnizzo = () => P('scu', 'scugnizzo', 111.4, 69, 'scu', () => ST.scu ? parla(D.scu2) : vinciScu());
 const togli = id => { Mondo.gente = Mondo.gente.filter(q => q.id !== id); };
 async function cura(i) {
   const g = INGEGNERI[i]; if (ST.ing[i]) { await pagina('ing', ['Sto benissimo. Domani però ho una visita.', 'Il cappello mi sta bene? Allora sono guarito.', 'Il parente vi saluta. Chiunque sia.'][i]); return; }
@@ -116,7 +116,7 @@ function incontri() {
   const G = Mondo.G; if (UI.occupato || Mondo.nome !== 'napoli') return;
   if (!ST.golfo && G.x > 90 && G.z > 109.6) return scena(async () => { await parla(ST.letti.golfo ? D.golfo0.slice(1, 2) : D.golfo0); ST.letti.golfo = 1; for (let i = 0; ; i++) { if (await Golfo.gioca(i)) break; ST.persi++; await parla(D.golfoPerso); } ST.golfo = 1; await parla(D.golfoVinto); });
   if (ST.golfo && G.x > 90 && G.z > 111 && !UI.molo) { UI.molo = 1; return scena(() => parla(D.golfo2)); } if (G.z < 105) UI.molo = 0;
-  if (!ST.scu) for (const o of Mondo.M.oggetti) if (o[3] === 'calesse' && Math.hypot(o[1] - G.x, o[2] - G.z) < 3.6) return scena(async () => { const p = Mondo.piuVicina(G.x + (G.x > o[1] ? -1.9 : 1.9), G.z + .2) || [G.x + 2, G.z], q = P('scu', 'scugnizzo', p[0], p[1], 'scu', () => {}); togli('scu'); Mondo.gente.push(q); Suono.fx('allarme'); UI.esclama = q; await attesa(.8); UI.esclama = null; await vinciScu(); togli('scu'); Mondo.gente.push(scugnizzo()); });
+  if (!ST.scu) for (const o of Mondo.M.oggetti) if (o[3] === 'calesse' && o[1] > 100 && Math.hypot(o[1] - G.x, o[2] - G.z) < 3.6) return scena(async () => { const p = Mondo.piuVicina(G.x + (G.x > o[1] ? -1.9 : 1.9), G.z + .2) || [G.x + 2, G.z], q = P('scu', 'scugnizzo', p[0], p[1], 'scu', () => {}); togli('scu'); Mondo.gente.push(q); Suono.fx('allarme'); UI.esclama = q; await attesa(.8); UI.esclama = null; await vinciScu(); togli('scu'); Mondo.gente.push(scugnizzo()); });
   if (!ST.pap && ST.primati.length >= 5 && Tempo.t > (UI.papT || 0)) return scena(async () => { const a = Mondo.piuVicina(G.x + 1.9, G.z + .3) || [G.x + 2, G.z], q = P('pap', 'pappappero', a[0] + (a[0] < 100 ? 9 : -9), a[1], 'pap', () => {}); togli('pap'); q.via = 1; Mondo.gente.push(q); Suono.fx('allarme'); UI.esclama = q; const x0 = q.x, t0 = Tempo.t; while (Tempo.t - t0 < 1.3) { q.x = x0 + (a[0] - x0) * (Tempo.t - t0) / 1.3; await attesa(.01); } q.x = a[0]; q.via = 0; UI.esclama = null; await vinciPap(); togli('pap'); Mondo.gente.push(papCittadino()); });
 }
 /* ---------- cosa si puo fare qui */
@@ -175,7 +175,8 @@ function comandi() {
   j.addEventListener('pointerdown', e => { e.preventDefault(); Suono.parti(); UI.joyId = e.pointerId; try { j.setPointerCapture(e.pointerId); } catch (q) {} muovi(e); }); j.addEventListener('pointermove', e => { if (UI.joyId === e.pointerId) muovi(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) j.addEventListener(n, joyFermo);
   $('#mappa').addEventListener('pointerdown', e => { Suono.parti(); const r = $('#mappa').getBoundingClientRect(); cammina((e.clientX - r.left) / UI.S, (e.clientY - r.top) / UI.S); });
   $('#scena').addEventListener('pointerdown', e => { Suono.parti(); const r = $('#scena').getBoundingClientRect(); if (UI.scena === 'golfo') Golfo.tocca((e.clientX - r.left) * UI.K, (e.clientY - r.top) * UI.K); else if (UI.scena === 'duello') Duello.tap(); });
-  $('#indaga').onclick = () => { Suono.parti(); indaga(); }; $('#dlg').onclick = toccaDlg; $('#dBox').onclick = () => Duello.tap(); $('#ago').addEventListener('pointerdown', e => { e.preventDefault(); Duello.ferma(); }); $$('#mosse button').forEach((b, i) => b.onclick = () => Duello.mossa(i)); $('#figurina').onclick = () => UI.figAvanti && UI.figAvanti(); $('#vSalta').onclick = () => UI.salta && UI.salta();
+  $('#indaga').onclick = () => { Suono.parti(); indaga(); }; $('#dlg').onclick = toccaDlg; $('#dBox').onclick = () => Duello.tap(); $('#ago').addEventListener('pointerdown', e => { e.preventDefault(); Duello.ferma(); }); { const c = $('#mini'); let u = null; const ang = e => { const r = $('#mTela').getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }; c.addEventListener('pointerdown', e => { e.preventDefault(); Suono.parti(); u = ang(e); try { c.setPointerCapture(e.pointerId); } catch (q) {} Duello.colpo(); }); c.addEventListener('pointermove', e => { if (u === null) return; const a = ang(e); let d = a - u; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; u = a; Duello.gira(d); }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => u = null); }
+  $$('#mosse button').forEach((b, i) => b.onclick = () => Duello.mossa(i)); $('#figurina').onclick = () => UI.figAvanti && UI.figAvanti(); $('#vSalta').onclick = () => UI.salta && UI.salta();
   const K = { ArrowUp: 'su', KeyW: 'su', ArrowDown: 'giu', KeyS: 'giu', ArrowLeft: 'sx', KeyA: 'sx', ArrowRight: 'dx', KeyD: 'dx' };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const k = K[e.code]; if (k) { UI.tasti[k] = 1; if (UI.scena !== 'titolo') e.preventDefault(); return; } if (e.repeat) return; if (e.code === 'Escape') { chiudi(); return; } if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return; if (e.code === 'Space' || e.code === 'Enter') { if (UI.scena === 'titolo' || ferma()) return; e.preventDefault(); Suono.parti(); if (UI.scena === 'duello') Duello.tap(); else if (UI.figAvanti) UI.figAvanti(); else if (!$('#dlg').hidden) toccaDlg(); else if (UI.salta) UI.salta(); else indaga(); } if (UI.scena === 'duello' && /^Digit[1-4]$/.test(e.code)) Duello.mossa(+e.code[5] - 1); });
   addEventListener('keyup', e => { const k = K[e.code]; if (k) UI.tasti[k] = 0; }); addEventListener('blur', () => { UI.tasti = {}; joyFermo(); });
